@@ -65,3 +65,9 @@
 2. 每次 push `main` 都会自动构建整个 Vite 站点（`npm ci && npm run build`，约 1–2 分钟）并重新部署；部署结果看 Actions run 的 build/deploy job，确认成功后再访问 `https://jasdkc.github.io/GreaterBayAreaMetro/game/`（Pages 有缓存，可能稍等）。
 3. 要改鼠标拖拽灵敏度：改 `index.html` 的 `DRAG_YAW_SENS` / `DRAG_PITCH_SENS`（16:05 新增）。要改手机划屏：`TOUCH_YAW_SENS` / `TOUCH_PITCH_SENS`。要改 FPS 指针锁定：`mousemove` 里 0.0028 / 0.0023。改完记得同样追加本日志并同步仓库。
 4. 目前没有任何自动部署脚本 / 本地测试；验证方式可复用本机临时目录的 CDP 脚本（`%TEMP%\game-review\*.mjs`，不属于项目，会被系统清理）。
+
+### 2026-12-17 16:12 · 留痕文档同步补记
+- 文档 commit `df50b9dda97fb0f9afbba735d3f16cc2a17a5853`（`docs: add agent handoff worklog`，新增 `WORKLOG.md` + `AGENTS.md`）已 push `main` 成功（`1da659b..df50b9d`）。
+- 它触发 GitHub Actions run `50007597289`：build、deploy 均 success（16:12 完成）。
+- 部署后再次验证：游戏页 `https://jasdkc.github.io/GreaterBayAreaMetro/game/` → 200，title「曜环铁骑 · 无尽万人无双 3D」且含 `DRAG_YAW_SENS = 0.013`；根站 → 200，仍是「轨道上的大湾区」；`raw.githubusercontent.com/.../main/WORKLOG.md`、`AGENTS.md`、`public/game/index.html` 均可访问，与本地文件一致。
+- 本节补记随后也同步到了仓库根目录 `WORKLOG.md`（commit message `docs: record worklog sync result`）；从此以后线上/本地留痕保持同一份。
