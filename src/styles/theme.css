@@ -86,6 +86,7 @@ body,
 #root {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   font-family: var(--font-sans);
   background: var(--bg-app);
@@ -125,17 +126,32 @@ select {
 }
 
 .topbar {
-  height: 56px;
   flex-shrink: 0;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  box-shadow: var(--shadow-sm);
+}
+
+.topbar-row-main {
+  height: 54px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
   gap: 12px;
-  z-index: 40;
-  box-shadow: var(--shadow-sm);
+}
+
+.view-tabs-mobile {
+  display: none;
+}
+
+.sidebar-mobile-top,
+.mobile-drawer-scrim,
+.sheet-grab-bar {
+  display: none;
 }
 
 .topbar-brand {
@@ -223,12 +239,6 @@ select {
   flex-shrink: 0;
 }
 
-@media (max-width: 1260px) {
-  .kpi-pill {
-    display: none;
-  }
-}
-
 .kpi-pill {
   display: inline-flex;
   align-items: center;
@@ -240,6 +250,12 @@ select {
   font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+@media (max-width: 1260px) {
+  .kpi-pill {
+    display: none;
+  }
 }
 
 .kpi-dot {
@@ -1394,6 +1410,26 @@ select {
   flex-wrap: wrap;
 }
 
+.original-presets-row,
+.original-controls-row,
+.original-pickers-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.original-presets-row {
+  gap: 6px;
+}
+
+.original-presets-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .original-stage {
   flex: 1;
   min-height: 0;
@@ -1709,4 +1745,495 @@ select {
   height: 100%;
   border-radius: 99px;
   transition: width 0.35s ease;
+}
+
+/* ==================== Mobile Map Controls & Popovers ==================== */
+.mobile-map-dock {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.mobile-pill-strip {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 1px;
+}
+
+.mobile-pill-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.m-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.m-pill-search {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--accent-primary);
+  font-weight: 750;
+}
+
+.m-pill-search.has-filter {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.m-pill.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.m-pill.active-diff-2026 {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.m-pill.active-diff-2035 {
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.m-pill.active-layered {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.m-region-pill {
+  flex-shrink: 0;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.m-region-pill.active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.mobile-solo-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--accent-primary);
+  font-size: 12px;
+  box-shadow: var(--shadow-md);
+  align-self: flex-start;
+}
+
+.mobile-popover-card {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+  font-size: 12px;
+}
+
+.mobile-basemap-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  min-width: 118px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 30;
+}
+
+/* Prevent sticky hover tooltips on touch screens */
+@media (hover: none) {
+  .map-tooltip {
+    display: none !important;
+  }
+}
+
+/* ==================== Mobile Responsive Overrides (<= 768px) ==================== */
+@media (max-width: 768px) {
+  .topbar-row-main {
+    height: 44px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .brand-title {
+    font-size: 13.5px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .view-tabs-desktop,
+  .kpi-pill {
+    display: none;
+  }
+
+  .theme-toggle-text {
+    display: none;
+  }
+
+  .theme-toggle-btn {
+    height: 30px;
+    width: 30px;
+    padding: 0;
+  }
+
+  .view-tabs-mobile {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 4px 8px 6px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .view-tab-m {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--bg-surface-muted);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .view-tab-m.active {
+    background: var(--accent-primary-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  /* Sidebar becomes a sleek slide-over drawer instead of crushing the map! */
+  .mobile-drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(88vw, 350px);
+    z-index: 60;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(0);
+    transition: transform 0.22s ease;
+  }
+
+  .sidebar.collapsed {
+    width: min(88vw, 350px);
+    transform: translateX(-105%);
+    pointer-events: none;
+  }
+
+  .sidebar-mobile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface-muted);
+  }
+
+  /* Right Detail Drawer becomes a native Apple/Google Maps style Bottom Sheet! */
+  .detail-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 56dvh;
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0;
+    z-index: 52;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.22);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: max-height 0.22s ease;
+  }
+
+  .detail-drawer.mobile-expanded {
+    max-height: 85dvh;
+  }
+
+  .sheet-grab-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 0 4px;
+    cursor: pointer;
+    background: var(--bg-surface);
+  }
+
+  .sheet-grab-pill {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+  }
+
+  .sheet-grab-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .drawer-header {
+    padding: 10px 14px;
+  }
+
+  .drawer-title {
+    font-size: 15px;
+  }
+
+  .drawer-body {
+    padding: 12px 14px 20px;
+    gap: 12px;
+  }
+
+  /* Bottom map controls stay compact & cleanly separated on mobile */
+  .bottom-left-dock {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    gap: 6px;
+  }
+
+  .zoom-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .map-legend {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    right: 10px;
+    max-width: 215px;
+    padding: 7px 10px;
+  }
+
+  .map-legend.is-collapsed {
+    max-width: none;
+    padding: 6px 10px;
+  }
+
+  /* Diff Matrix mobile polish */
+  .matrix-page {
+    padding: 12px 12px 28px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .kpi-card {
+    padding: 11px 12px;
+  }
+
+  .kpi-card-value {
+    font-size: 22px;
+  }
+
+  .diff-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Original Maps Swipe Compare mobile polish */
+  .original-toolbar {
+    padding: 7px 10px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .original-presets-label {
+    display: none;
+  }
+
+  .original-presets-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 5px;
+    padding-bottom: 1px;
+  }
+
+  .original-presets-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .original-presets-row .chip {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .original-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .original-pickers-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 5px;
+    width: 100%;
+  }
+
+  .original-pickers-row .filter-select {
+    width: 100%;
+    min-width: 0;
+    font-size: 11px;
+    padding: 5px 6px;
+  }
+
+  .original-mode-group {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+
+  .original-mode-group .mode-btn {
+    justify-content: center;
+    padding: 5px 4px;
+    font-size: 11.5px;
+  }
+
+  .original-tip-box {
+    display: none;
+  }
+
+  .original-stage .zoom-controls {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+  }
+
+  .compare-viewport {
+    touch-action: none;
+  }
+
+  .compare-corner-tag {
+    top: 8px;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    max-width: 44vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .compare-corner-tag.left {
+    left: 8px;
+  }
+
+  .compare-corner-tag.right {
+    right: 8px;
+  }
+
+  .side-by-side-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  /* Google Maps Empty Card & Commute Panel on mobile */
+  .gmp-empty-card {
+    padding: 18px 16px;
+    max-height: calc(100% - 20px);
+    overflow-y: auto;
+  }
+
+  .commute-panel {
+    left: 8px;
+    right: 8px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 74dvh;
+  }
+
+  .commute-picker-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
 }

@@ -117,8 +117,8 @@ export function OriginalMapsCompare() {
     <div className="original-page">
       <div className="original-toolbar">
         {/* Quick Presets */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>
+        <div className="original-presets-row">
+          <span className="original-presets-label">
             <Sparkles size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} />
             推荐对照组合：
           </span>
@@ -143,36 +143,38 @@ export function OriginalMapsCompare() {
         </div>
 
         {/* Custom Map Pickers + Layout Mode */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <select
-            className="filter-select"
-            value={leftKey}
-            onChange={(e) => setLeftKey(e.target.value as MapAssetKey)}
-            aria-label="左侧原图"
-          >
-            {(Object.keys(MAP_ASSETS) as MapAssetKey[]).map((k) => (
-              <option key={k} value={k}>
-                左/底图：{MAP_ASSETS[k].badge}
-              </option>
-            ))}
-          </select>
+        <div className="original-controls-row">
+          <div className="original-pickers-row">
+            <select
+              className="filter-select"
+              value={leftKey}
+              onChange={(e) => setLeftKey(e.target.value as MapAssetKey)}
+              aria-label="左侧原图"
+            >
+              {(Object.keys(MAP_ASSETS) as MapAssetKey[]).map((k) => (
+                <option key={k} value={k}>
+                  左/底图：{MAP_ASSETS[k].badge}
+                </option>
+              ))}
+            </select>
 
-          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>vs</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>vs</span>
 
-          <select
-            className="filter-select"
-            value={rightKey}
-            onChange={(e) => setRightKey(e.target.value as MapAssetKey)}
-            aria-label="右侧原图"
-          >
-            {(Object.keys(MAP_ASSETS) as MapAssetKey[]).map((k) => (
-              <option key={k} value={k}>
-                右/叠图：{MAP_ASSETS[k].badge}
-              </option>
-            ))}
-          </select>
+            <select
+              className="filter-select"
+              value={rightKey}
+              onChange={(e) => setRightKey(e.target.value as MapAssetKey)}
+              aria-label="右侧原图"
+            >
+              {(Object.keys(MAP_ASSETS) as MapAssetKey[]).map((k) => (
+                <option key={k} value={k}>
+                  右/叠图：{MAP_ASSETS[k].badge}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <div className="mode-group" style={{ padding: 2 }}>
+          <div className="mode-group original-mode-group" style={{ padding: 2 }}>
             <button
               className={`mode-btn ${layout === 'swipe' ? 'active' : ''}`}
               onClick={() => setLayout('swipe')}
@@ -348,14 +350,15 @@ export function OriginalMapsCompare() {
 
             {/* Swipe Curtain Handle */}
             {layout === 'swipe' && (
-              <div
-                className="swipe-divider"
-                style={{ left: `${swipePct}%` }}
-                onPointerDown={(e) => {
-                  e.stopPropagation();
-                  draggingDividerRef.current = true;
-                }}
-              >
+            <div
+              className="swipe-divider"
+              style={{ left: `${swipePct}%`, touchAction: 'none' }}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                draggingDividerRef.current = true;
+                (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+              }}
+            >
                 <div className="swipe-handle">
                   <MoveHorizontal size={18} />
                 </div>
@@ -387,7 +390,7 @@ export function OriginalMapsCompare() {
 
         {/* Helpful tip badge */}
         <div
-          className="map-legend"
+          className="map-legend original-tip-box"
           style={{ maxWidth: 320, fontSize: 11.5, color: 'var(--text-secondary)' }}
         >
           <strong>操作提示：</strong>滚轮缩放、拖拽画面平移。

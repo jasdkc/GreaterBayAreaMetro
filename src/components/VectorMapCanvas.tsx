@@ -11,6 +11,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Search,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { CITY_META, PHASE_META, REGION_PRESETS } from '../data/geography';
@@ -62,6 +64,7 @@ interface VectorMapCanvasProps {
   activeRegionId: string;
   onSelectRegion: (regionId: string) => void;
   theme: 'light' | 'dark';
+  isMobile: boolean;
 }
 
 interface OverlayBoundsInfo {
@@ -272,6 +275,7 @@ export function VectorMapCanvas({
   activeRegionId,
   onSelectRegion,
   theme,
+  isMobile,
 }: VectorMapCanvasProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -302,15 +306,17 @@ export function VectorMapCanvas({
 
   const [basemap, setBasemap] = useState<BasemapStyle>('amap_light');
   const [userPickedBasemap, setUserPickedBasemap] = useState(false);
-  const [legendCollapsed, setLegendCollapsed] = useState(false);
+  const [legendCollapsed, setLegendCollapsed] = useState(() => isMobile);
   const [userToggledLegend, setUserToggledLegend] = useState(false);
+  const [mobileLayersOpen, setMobileLayersOpen] = useState(false);
+  const [mobileBasemapOpen, setMobileBasemapOpen] = useState(false);
 
-  // Auto-collapse legend when center map canvas gets narrow (e.g. Detail Drawer open) so it never overlaps the bottom-left basemap dock
+  // Auto-collapse legend on mobile OR when Detail Drawer opens so controls never overlap
   useEffect(() => {
     if (userToggledLegend) return;
-    const isNarrow = Boolean(selectedLineId || selectedStationId);
-    setLegendCollapsed(isNarrow);
-  }, [selectedLineId, selectedStationId, userToggledLegend]);
+    const shouldCollapse = isMobile || Boolean(selectedLineId || selectedStationId);
+    setLegendCollapsed(shouldCollapse);
+  }, [isMobile, selectedLineId, selectedStationId, userToggledLegend]);
 
   const [hoveredSegment, setHoveredSegment] = useState<{
     line: TransitLine;
@@ -369,8 +375,8 @@ export function VectorMapCanvas({
 
     const allBounds = REGION_PRESETS[0].bounds;
     map.fitBounds(allBounds, {
-      paddingTopLeft: [24, 118],
-      paddingBottomRight: [24, 28],
+      paddingTopLeft: isMobile ? [12, 92] : [24, 118],
+      paddingBottomRight: isMobile ? [12, 64] : [24, 28],
       animate: false,
     });
     overlay.resetViewport();
@@ -432,8 +438,8 @@ export function VectorMapCanvas({
       const p1 = projectStationLatLng(s, w, basemap);
       const p2 = projectStationLatLng(n, e, basemap);
       map.fitBounds([p1, p2], {
-        paddingTopLeft: [36, 128],
-        paddingBottomRight: [36, 48],
+        paddingTopLeft: isMobile ? [16, 96] : [36, 128],
+        paddingBottomRight: isMobile ? [16, 120] : [36, 48],
         maxZoom: 14,
         animate: true,
         duration: 0.45,
@@ -1049,167 +1055,109 @@ export function VectorMapCanvas({
       {/* Portal renders transit SVG directly inside Leaflet's native `.leaflet-overlay-pane` */}
       {portalSvgEl && createPortal(svgOverlayContent, portalSvgEl)}
 
-      {/* Sidebar Toggle FAB */}
-      <button
-        className="sidebar-toggle-fab"
-        onClick={onToggleSidebar}
-        title={sidebarCollapsed ? '展开分类检索面板' : '收起左侧面板'}
-      >
-        {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-      </button>
+      {/* Sidebar Toggle FAB (desktop only; mobile uses integrated Search button in compact top strip) */}
+      {!isMobile && (
+        <button
+          className="sidebar-toggle-fab"
+          onClick={onToggleSidebar}
+          title={sidebarCollapsed ? '展开分类检索面板' : '收起左侧面板'}
+        >
+          {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        </button>
+      )}
 
-      {/* Top Floating Mode & Diff Control Dock */}
-      <div className="mode-dock">
-        <div className="mode-dock-row">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div className="mode-group">
-              <span className="mode-group-label">三图时期</span>
+      {/* Top Floating Mode & Diff Control Dock — ultra-compact 2-strip scroll bar on mobile! */}
+      {isMobile ? (
+        <div className="mobile-map-dock">
+          {/* Strip 1: Search Trigger + 6 Mode Pills + Layer Switch Trigger */}
+          <div className="mobile-pill-strip">
+            <button
+              className={`m-pill m-pill-search ${hasActiveSearchOrFilter ? 'has-filter' : ''}`}
+              onClick={onToggleSidebar}
+            >
+              <Search size={13} />
+              <span>{hasActiveSearchOrFilter ? '已筛选' : '搜站/筛选'}</span>
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'diff_all_layered' ? 'active-layered' : ''}`}
+              onClick={() => onChangeMapMode('diff_all_layered')}
+            >
+              三期叠层
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'diff_now_to_2026' ? 'active-diff-2026' : ''}`}
+              onClick={() => onChangeMapMode('diff_now_to_2026')}
+            >
+              ✨ →2026新增
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
+              onClick={() => onChangeMapMode('diff_2026_to_2035')}
+            >
+              🚀 →2035规划
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'timeline_gz_now' ? 'active' : ''}`}
+              onClick={() => onChangeMapMode('timeline_gz_now')}
+            >
+              ① 广州现状
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'timeline_gba_2026' ? 'active' : ''}`}
+              onClick={() => onChangeMapMode('timeline_gba_2026')}
+            >
+              ② 2026年底
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'timeline_gba_2035' ? 'active' : ''}`}
+              onClick={() => onChangeMapMode('timeline_gba_2035')}
+            >
+              ③ 2035+
+            </button>
+            {(mapMode === 'diff_all_layered' || mapMode === 'diff_now_to_2026') && (
               <button
-                className={`mode-btn ${mapMode === 'timeline_gz_now' ? 'active' : ''}`}
-                onClick={() => onChangeMapMode('timeline_gz_now')}
+                className={`m-pill ${mobileLayersOpen ? 'active' : ''}`}
+                onClick={() => setMobileLayersOpen((v) => !v)}
               >
-                ① 广州现状
+                <SlidersHorizontal size={12} /> 图层
               </button>
-              <button
-                className={`mode-btn ${mapMode === 'timeline_gba_2026' ? 'active' : ''}`}
-                onClick={() => onChangeMapMode('timeline_gba_2026')}
-              >
-                ② 2026年底
-              </button>
-              <button
-                className={`mode-btn ${mapMode === 'timeline_gba_2035' ? 'active' : ''}`}
-                onClick={() => onChangeMapMode('timeline_gba_2035')}
-              >
-                ③ 2035+规划
-              </button>
-            </div>
-
-            <div className="mode-group">
-              <span className="mode-group-label">
-                <Sparkles size={11} style={{ marginRight: 3, verticalAlign: '-1px' }} />
-                差异透视
-              </span>
-              <button
-                className={`mode-btn ${mapMode === 'diff_now_to_2026' ? 'active-diff-2026' : ''}`}
-                onClick={() => onChangeMapMode('diff_now_to_2026')}
-              >
-                现状 → 2026新增
-              </button>
-              <button
-                className={`mode-btn ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
-                onClick={() => onChangeMapMode('diff_2026_to_2035')}
-              >
-                2026 → 2035规划
-              </button>
-              <button
-                className={`mode-btn ${mapMode === 'diff_all_layered' ? 'active-layered' : ''}`}
-                onClick={() => onChangeMapMode('diff_all_layered')}
-              >
-                <Layers size={12} /> 三期全景叠层
-              </button>
-            </div>
+            )}
           </div>
 
-          <div className="region-pills">
+          {/* Strip 2: Region Quick-Jump Pills */}
+          <div className="mobile-pill-strip mobile-region-strip">
             {REGION_PRESETS.map((r) => (
               <button
                 key={r.id}
-                className={`region-pill ${activeRegionId === r.id ? 'active' : ''}`}
+                className={`m-region-pill ${activeRegionId === r.id ? 'active' : ''}`}
                 onClick={() => onSelectRegion(r.id)}
               >
                 {r.shortLabel}
               </button>
             ))}
           </div>
-        </div>
 
-        <div className="mode-dock-row">
-          {isolatedLineId ? (
-            <div
-              className="mode-banner-hint"
-              style={{
-                borderColor: 'var(--accent-primary)',
-                background: 'var(--bg-surface-elevated)',
-                color: 'var(--text-primary)',
-                fontWeight: 650,
-              }}
-            >
-              <span
-                className="line-badge"
-                style={{
-                  background: allLines.find((l) => l.id === isolatedLineId)?.color || '#2563eb',
-                  minWidth: 32,
-                  height: 20,
-                }}
-              >
-                {allLines.find((l) => l.id === isolatedLineId)?.code}
-              </span>
+          {/* Compact Solo Isolate Banner on Mobile */}
+          {isolatedLineId && (
+            <div className="mobile-solo-bar">
               <span>
-                独显模式：当前仅显示【{allLines.find((l) => l.id === isolatedLineId)?.shortName}】
+                独显：<strong>{allLines.find((l) => l.id === isolatedLineId)?.shortName}</strong>
               </span>
               <button
                 className="icon-btn primary"
                 style={{ height: 24, padding: '0 8px', fontSize: 11 }}
                 onClick={onExitIsolate}
               >
-                恢复显示全部线路
+                恢复全网
               </button>
             </div>
-          ) : mapMode === 'diff_all_layered' ? (
-            <div className="layer-bar">
-              <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                <Eye size={13} /> 图层开关：
-              </span>
-              <label className="layer-toggle">
-                <input
-                  type="checkbox"
-                  checked={filters.showGzCurrentLayer}
-                  onChange={(e) => onChangeFilters({ showGzCurrentLayer: e.target.checked })}
-                />
-                <span className="kpi-dot" style={{ background: '#10b981' }} />
-                ① 广州现网
-              </label>
-              <label className="layer-toggle">
-                <input
-                  type="checkbox"
-                  checked={filters.showGbaExistingLayer}
-                  onChange={(e) => onChangeFilters({ showGbaExistingLayer: e.target.checked })}
-                />
-                <span className="kpi-dot" style={{ background: '#0ea5e9' }} />
-                大湾区他城既有网
-              </label>
-              <label className="layer-toggle">
-                <input
-                  type="checkbox"
-                  checked={filters.showNew2026Layer}
-                  onChange={(e) => onChangeFilters({ showNew2026Layer: e.target.checked })}
-                />
-                <span className="kpi-dot" style={{ background: '#f59e0b' }} />
-                2026年底新增/贯通
-              </label>
-              <label className="layer-toggle">
-                <input
-                  type="checkbox"
-                  checked={filters.showPlanned2035Layer}
-                  onChange={(e) => onChangeFilters({ showPlanned2035Layer: e.target.checked })}
-                />
-                <span className="kpi-dot" style={{ background: '#8b5cf6' }} />
-                2035年+远期规划
-              </label>
-            </div>
-          ) : (
-            <div className="mode-banner-hint">
-              <span>{MODE_DESCRIPTIONS[mapMode]}</span>
-              {mapMode === 'diff_now_to_2026' && (
-                <label
-                  className="layer-toggle"
-                  style={{
-                    marginLeft: 8,
-                    paddingLeft: 10,
-                    borderLeft: '1px solid var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
+          )}
+
+          {/* Optional Popover for Layer Toggles */}
+          {mobileLayersOpen && (
+            <div className="mobile-popover-card">
+              {mapMode === 'diff_now_to_2026' ? (
+                <label className="layer-toggle">
                   <input
                     type="checkbox"
                     checked={filters.onlyNewOpenedIn2026Diff}
@@ -1219,11 +1167,212 @@ export function VectorMapCanvas({
                   />
                   仅看 2026 新开通/贯通区段
                 </label>
+              ) : (
+                <>
+                  <label className="layer-toggle">
+                    <input
+                      type="checkbox"
+                      checked={filters.showGzCurrentLayer}
+                      onChange={(e) => onChangeFilters({ showGzCurrentLayer: e.target.checked })}
+                    />
+                    <span className="kpi-dot" style={{ background: '#10b981' }} /> ① 广州现网
+                  </label>
+                  <label className="layer-toggle">
+                    <input
+                      type="checkbox"
+                      checked={filters.showGbaExistingLayer}
+                      onChange={(e) => onChangeFilters({ showGbaExistingLayer: e.target.checked })}
+                    />
+                    <span className="kpi-dot" style={{ background: '#0ea5e9' }} /> 湾区他城既有网
+                  </label>
+                  <label className="layer-toggle">
+                    <input
+                      type="checkbox"
+                      checked={filters.showNew2026Layer}
+                      onChange={(e) => onChangeFilters({ showNew2026Layer: e.target.checked })}
+                    />
+                    <span className="kpi-dot" style={{ background: '#f59e0b' }} /> 2026年底新增
+                  </label>
+                  <label className="layer-toggle">
+                    <input
+                      type="checkbox"
+                      checked={filters.showPlanned2035Layer}
+                      onChange={(e) => onChangeFilters({ showPlanned2035Layer: e.target.checked })}
+                    />
+                    <span className="kpi-dot" style={{ background: '#8b5cf6' }} /> 2035年+规划
+                  </label>
+                </>
               )}
             </div>
           )}
         </div>
-      </div>
+      ) : (
+        <div className="mode-dock">
+          <div className="mode-dock-row">
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <div className="mode-group">
+                <span className="mode-group-label">三图时期</span>
+                <button
+                  className={`mode-btn ${mapMode === 'timeline_gz_now' ? 'active' : ''}`}
+                  onClick={() => onChangeMapMode('timeline_gz_now')}
+                >
+                  ① 广州现状
+                </button>
+                <button
+                  className={`mode-btn ${mapMode === 'timeline_gba_2026' ? 'active' : ''}`}
+                  onClick={() => onChangeMapMode('timeline_gba_2026')}
+                >
+                  ② 2026年底
+                </button>
+                <button
+                  className={`mode-btn ${mapMode === 'timeline_gba_2035' ? 'active' : ''}`}
+                  onClick={() => onChangeMapMode('timeline_gba_2035')}
+                >
+                  ③ 2035+规划
+                </button>
+              </div>
+
+              <div className="mode-group">
+                <span className="mode-group-label">
+                  <Sparkles size={11} style={{ marginRight: 3, verticalAlign: '-1px' }} />
+                  差异透视
+                </span>
+                <button
+                  className={`mode-btn ${mapMode === 'diff_now_to_2026' ? 'active-diff-2026' : ''}`}
+                  onClick={() => onChangeMapMode('diff_now_to_2026')}
+                >
+                  现状 → 2026新增
+                </button>
+                <button
+                  className={`mode-btn ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
+                  onClick={() => onChangeMapMode('diff_2026_to_2035')}
+                >
+                  2026 → 2035规划
+                </button>
+                <button
+                  className={`mode-btn ${mapMode === 'diff_all_layered' ? 'active-layered' : ''}`}
+                  onClick={() => onChangeMapMode('diff_all_layered')}
+                >
+                  <Layers size={12} /> 三期全景叠层
+                </button>
+              </div>
+            </div>
+
+            <div className="region-pills">
+              {REGION_PRESETS.map((r) => (
+                <button
+                  key={r.id}
+                  className={`region-pill ${activeRegionId === r.id ? 'active' : ''}`}
+                  onClick={() => onSelectRegion(r.id)}
+                >
+                  {r.shortLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mode-dock-row">
+            {isolatedLineId ? (
+              <div
+                className="mode-banner-hint"
+                style={{
+                  borderColor: 'var(--accent-primary)',
+                  background: 'var(--bg-surface-elevated)',
+                  color: 'var(--text-primary)',
+                  fontWeight: 650,
+                }}
+              >
+                <span
+                  className="line-badge"
+                  style={{
+                    background: allLines.find((l) => l.id === isolatedLineId)?.color || '#2563eb',
+                    minWidth: 32,
+                    height: 20,
+                  }}
+                >
+                  {allLines.find((l) => l.id === isolatedLineId)?.code}
+                </span>
+                <span>
+                  独显模式：当前仅显示【{allLines.find((l) => l.id === isolatedLineId)?.shortName}】
+                </span>
+                <button
+                  className="icon-btn primary"
+                  style={{ height: 24, padding: '0 8px', fontSize: 11 }}
+                  onClick={onExitIsolate}
+                >
+                  恢复显示全部线路
+                </button>
+              </div>
+            ) : mapMode === 'diff_all_layered' ? (
+              <div className="layer-bar">
+                <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <Eye size={13} /> 图层开关：
+                </span>
+                <label className="layer-toggle">
+                  <input
+                    type="checkbox"
+                    checked={filters.showGzCurrentLayer}
+                    onChange={(e) => onChangeFilters({ showGzCurrentLayer: e.target.checked })}
+                  />
+                  <span className="kpi-dot" style={{ background: '#10b981' }} />
+                  ① 广州现网
+                </label>
+                <label className="layer-toggle">
+                  <input
+                    type="checkbox"
+                    checked={filters.showGbaExistingLayer}
+                    onChange={(e) => onChangeFilters({ showGbaExistingLayer: e.target.checked })}
+                  />
+                  <span className="kpi-dot" style={{ background: '#0ea5e9' }} />
+                  大湾区他城既有网
+                </label>
+                <label className="layer-toggle">
+                  <input
+                    type="checkbox"
+                    checked={filters.showNew2026Layer}
+                    onChange={(e) => onChangeFilters({ showNew2026Layer: e.target.checked })}
+                  />
+                  <span className="kpi-dot" style={{ background: '#f59e0b' }} />
+                  2026年底新增/贯通
+                </label>
+                <label className="layer-toggle">
+                  <input
+                    type="checkbox"
+                    checked={filters.showPlanned2035Layer}
+                    onChange={(e) => onChangeFilters({ showPlanned2035Layer: e.target.checked })}
+                  />
+                  <span className="kpi-dot" style={{ background: '#8b5cf6' }} />
+                  2035年+远期规划
+                </label>
+              </div>
+            ) : (
+              <div className="mode-banner-hint">
+                <span>{MODE_DESCRIPTIONS[mapMode]}</span>
+                {mapMode === 'diff_now_to_2026' && (
+                  <label
+                    className="layer-toggle"
+                    style={{
+                      marginLeft: 8,
+                      paddingLeft: 10,
+                      borderLeft: '1px solid var(--border-subtle)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={filters.onlyNewOpenedIn2026Diff}
+                      onChange={(e) =>
+                        onChangeFilters({ onlyNewOpenedIn2026Diff: e.target.checked })
+                      }
+                    />
+                    仅看 2026 新开通/贯通区段
+                  </label>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Floating Hover Tooltip */}
       {(hoveredSegment || hoveredStation) && (
@@ -1311,7 +1460,7 @@ export function VectorMapCanvas({
         </div>
       )}
 
-      {/* Bottom-Left Zoom Controls + Basemap Switcher */}
+      {/* Bottom-Left Zoom Controls + Basemap Switcher (compact popover on mobile!) */}
       <div className="bottom-left-dock">
         <div className="zoom-controls-inline">
           <button
@@ -1338,50 +1487,99 @@ export function VectorMapCanvas({
           </button>
         </div>
 
-        <div className="basemap-dock" title="切换真实地理底图（自动 WGS-84 / GCJ-02 纠偏）">
-          <span
-            style={{
-              fontSize: 10.5,
-              fontWeight: 700,
-              color: 'var(--text-muted)',
-              padding: '0 5px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 3,
-            }}
-          >
-            <MapIcon size={11} /> 底图
-          </span>
-          {(
-            [
-              ['amap_light', '高德中文'],
-              ['arcgis_light', '极简浅灰'],
-              ['amap_dark', '夜间雷达'],
-              ['amap_sat', '卫星影像'],
-              ['clean_canvas', '纯净线网'],
-            ] as Array<[BasemapStyle, string]>
-          ).map(([k, label]) => (
+        {isMobile ? (
+          <div style={{ position: 'relative' }}>
+            {mobileBasemapOpen && (
+              <div className="mobile-basemap-popover">
+                {(
+                  [
+                    ['amap_light', '高德中文'],
+                    ['arcgis_light', '极简浅灰'],
+                    ['amap_dark', '夜间雷达'],
+                    ['amap_sat', '卫星影像'],
+                    ['clean_canvas', '纯净线网'],
+                  ] as Array<[BasemapStyle, string]>
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    className={`region-pill ${basemap === k ? 'active' : ''}`}
+                    style={{ textAlign: 'left', width: '100%', padding: '6px 10px' }}
+                    onClick={() => {
+                      setUserPickedBasemap(true);
+                      setBasemap(k);
+                      setMobileBasemapOpen(false);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             <button
-              key={k}
-              className={`region-pill ${basemap === k ? 'active' : ''}`}
-              onClick={() => {
-                setUserPickedBasemap(true);
-                setBasemap(k);
+              className="basemap-dock"
+              style={{ cursor: 'pointer', padding: '7px 11px', fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}
+              onClick={() => setMobileBasemapOpen((v) => !v)}
+            >
+              <MapIcon size={13} color="#2563eb" />
+              <span>
+                {basemap === 'amap_light'
+                  ? '高德中文'
+                  : basemap === 'arcgis_light'
+                    ? '极简浅灰'
+                    : basemap === 'amap_dark'
+                      ? '夜间雷达'
+                      : basemap === 'amap_sat'
+                        ? '卫星影像'
+                        : '纯净线网'}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <div className="basemap-dock" title="切换真实地理底图（自动 WGS-84 / GCJ-02 纠偏）">
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 700,
+                color: 'var(--text-muted)',
+                padding: '0 5px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 3,
               }}
             >
-              {label}
-            </button>
-          ))}
-        </div>
+              <MapIcon size={11} /> 底图
+            </span>
+            {(
+              [
+                ['amap_light', '高德中文'],
+                ['arcgis_light', '极简浅灰'],
+                ['amap_dark', '夜间雷达'],
+                ['amap_sat', '卫星影像'],
+                ['clean_canvas', '纯净线网'],
+              ] as Array<[BasemapStyle, string]>
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                className={`region-pill ${basemap === k ? 'active' : ''}`}
+                onClick={() => {
+                  setUserPickedBasemap(true);
+                  setBasemap(k);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Bottom-Right Collapsible Legend */}
-      <div className="map-legend">
+      <div className={`map-legend ${legendCollapsed ? 'is-collapsed' : ''}`}>
         <div className="legend-title">
-          <span>图例 · 949站全量真实地理图</span>
+          <span>{isMobile && legendCollapsed ? '图例' : '图例 · 949站真实地理图'}</span>
           <button
             className="reset-link"
-            style={{ fontSize: 10.5 }}
+            style={{ fontSize: 10.5, marginLeft: 8 }}
             onClick={() => {
               setUserToggledLegend(true);
               setLegendCollapsed((v) => !v);

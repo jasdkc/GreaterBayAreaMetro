@@ -5,6 +5,7 @@ import { getLineStatusSummary } from '../utils/transitHelpers';
 
 interface FilterSidebarProps {
   collapsed: boolean;
+  onCloseMobile?: () => void;
   filters: FilterState;
   onChangeFilters: (next: Partial<FilterState>) => void;
   onResetFilters: () => void;
@@ -41,6 +42,7 @@ const CITY_OPTIONS: Array<{ value: FilterState['cityFilter']; label: string }> =
 
 export function FilterSidebar({
   collapsed,
+  onCloseMobile,
   filters,
   onChangeFilters,
   onResetFilters,
@@ -61,8 +63,20 @@ export function FilterSidebar({
     filters.changeFilter !== 'all';
 
   return (
-    <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="分类检索与线路目录">
-      <div className="sidebar-header">
+    <>
+      {!collapsed && onCloseMobile && (
+        <div className="mobile-drawer-scrim" onClick={onCloseMobile} aria-hidden="true" />
+      )}
+      <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="分类检索与线路目录">
+        <div className="sidebar-mobile-top">
+          <span style={{ fontSize: 14, fontWeight: 750 }}>线路与站点检索（{filteredLines.length} 条）</span>
+          {onCloseMobile && (
+            <button className="icon-btn" style={{ height: 30, padding: '0 8px' }} onClick={onCloseMobile}>
+              <X size={15} /> 完成
+            </button>
+          )}
+        </div>
+        <div className="sidebar-header">
         <div className="search-box">
           <Search size={15} className="search-icon" />
           <input
@@ -255,6 +269,7 @@ export function FilterSidebar({
           })
         )}
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

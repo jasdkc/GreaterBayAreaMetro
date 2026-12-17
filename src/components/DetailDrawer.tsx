@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import {
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
   Crosshair,
   Eye,
   EyeOff,
@@ -64,6 +67,8 @@ export function DetailDrawer({
   onPlacesChange,
   onFocusPlace,
 }: DetailDrawerProps) {
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+
   if (!selectedLine && !selectedStation) return null;
 
   // ==================== STATION INSPECTOR ====================
@@ -85,7 +90,13 @@ export function DetailDrawer({
     ];
 
     return (
-      <aside className="detail-drawer" aria-label="站点详情面板">
+      <aside className={`detail-drawer ${mobileExpanded ? 'mobile-expanded' : ''}`} aria-label="站点详情面板">
+        <div className="sheet-grab-bar" onClick={() => setMobileExpanded((v) => !v)}>
+          <span className="sheet-grab-pill" />
+          <span className="sheet-grab-hint">
+            {mobileExpanded ? <><ChevronDown size={12} /> 收起半屏</> : <><ChevronUp size={12} /> 展开详情</>}
+          </span>
+        </div>
         <div
           className="drawer-color-bar"
           style={{ background: CITY_META[selectedStation.city].color }}
@@ -312,7 +323,13 @@ export function DetailDrawer({
   }
 
   return (
-    <aside className="detail-drawer" aria-label="线路演进详情面板">
+    <aside className={`detail-drawer ${mobileExpanded ? 'mobile-expanded' : ''}`} aria-label="线路演进详情面板">
+      <div className="sheet-grab-bar" onClick={() => setMobileExpanded((v) => !v)}>
+        <span className="sheet-grab-pill" />
+        <span className="sheet-grab-hint">
+          {mobileExpanded ? <><ChevronDown size={12} /> 收起半屏</> : <><ChevronUp size={12} /> 展开详情</>}
+        </span>
+      </div>
       <div className="drawer-color-bar" style={{ background: selectedLine.color }} />
 
       <div className="drawer-header">

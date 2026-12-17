@@ -11,6 +11,7 @@ import type { NearbyPlaceItem } from './components/GoogleStationPlaces';
 import { OriginalMapsCompare } from './components/OriginalMapsCompare';
 import { TopBar } from './components/TopBar';
 import { type GeoCameraTarget, VectorMapCanvas } from './components/VectorMapCanvas';
+import { useIsMobile } from './hooks/useIsMobile';
 import { REGION_PRESETS } from './data/geography';
 import { TRANSIT_LINES } from './data/lines';
 import { STATION_MAP } from './data/stations';
@@ -39,11 +40,19 @@ const INITIAL_FILTERS: FilterState = {
 const STORAGE_GMP_KEY = 'gba_transit_google_maps_api_key';
 
 export function App() {
+  const isMobile = useIsMobile(768);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [activeView, setActiveView] = useState<AppView>('vector');
   const [mapMode, setMapMode] = useState<MapMode>('diff_all_layered');
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
+
+  // Sync default sidebar collapsed state when crossing mobile/desktop breakpoint
+  useEffect(() => {
+    setSidebarCollapsed(isMobile);
+  }, [isMobile]);
 
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
   const [selectedSegmentId, setSelectedSegmentId] = useState<string | null>(null);
@@ -273,6 +282,7 @@ export function App() {
   const renderSharedSidebar = () => (
     <FilterSidebar
       collapsed={sidebarCollapsed}
+      onCloseMobile={isMobile ? () => setSidebarCollapsed(true) : undefined}
       filters={filters}
       onChangeFilters={handleChangeFilters}
       onResetFilters={handleResetFilters}
@@ -281,9 +291,15 @@ export function App() {
       stationHits={stationHits}
       selectedLineId={selectedLineId}
       hoveredLineId={hoveredLineId}
-      onSelectLine={(id) => handleSelectLine(id, null, true, true)}
+      onSelectLine={(id) => {
+        handleSelectLine(id, null, true, true);
+        if (isMobile) setSidebarCollapsed(true);
+      }}
       onHoverLine={setHoveredLineId}
-      onSelectStation={(sid) => handleSelectStation(sid, true)}
+      onSelectStation={(sid) => {
+        handleSelectStation(sid, true);
+        if (isMobile) setSidebarCollapsed(true);
+      }}
     />
   );
 
@@ -354,6 +370,7 @@ export function App() {
             activeRegionId={activeRegionId}
             onSelectRegion={handleSelectRegion}
             theme={theme}
+            isMobile={isMobile}
           />
 
           {renderSharedDrawer(false)}
@@ -390,6 +407,7 @@ export function App() {
               activeRegionId={activeRegionId}
               onSelectRegion={handleSelectRegion}
               theme={theme}
+              isMobile={isMobile}
               nearbyPlaces={nearbyPlaces}
               focusedPlace={focusedPlace}
               commuteOpen={commuteOpen}

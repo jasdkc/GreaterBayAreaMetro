@@ -14,6 +14,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Route as RouteIcon,
+  Search,
   Sparkles,
 } from 'lucide-react';
 import { CITY_META, REGION_PRESETS } from '../data/geography';
@@ -54,6 +55,7 @@ interface GoogleMapsCanvasProps {
   activeRegionId: string;
   onSelectRegion: (regionId: string) => void;
   theme: 'light' | 'dark';
+  isMobile: boolean;
   nearbyPlaces: NearbyPlaceItem[];
   focusedPlace: NearbyPlaceItem | null;
   commuteOpen: boolean;
@@ -255,6 +257,7 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
     activeRegionId,
     onSelectRegion,
     theme,
+    isMobile,
     nearbyPlaces,
     focusedPlace,
     commuteOpen,
@@ -310,14 +313,16 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
   // Empty-Key Onboarding State (graceful, clear, never shows a broken Google error tile!)
   if (!apiKey) {
     return (
-      <div className="map-stage" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <button
-          className="sidebar-toggle-fab"
-          onClick={onToggleSidebar}
-          title={sidebarCollapsed ? '展开分类检索面板' : '收起左侧面板'}
-        >
-          {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-        </button>
+      <div className="map-stage" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: isMobile ? 12 : 24 }}>
+        {!isMobile && (
+          <button
+            className="sidebar-toggle-fab"
+            onClick={onToggleSidebar}
+            title={sidebarCollapsed ? '展开分类检索面板' : '收起左侧面板'}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </button>
+        )}
 
         {!commuteOpen && (
           <div className="gmp-empty-card">
@@ -384,17 +389,92 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
 
   return (
     <div className="map-stage">
-      {/* Sidebar Toggle FAB */}
-      <button
-        className="sidebar-toggle-fab"
-        onClick={onToggleSidebar}
-        title={sidebarCollapsed ? '展开分类检索面板' : '收起左侧面板'}
-      >
-        {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-      </button>
+      {/* Sidebar Toggle FAB (desktop only; mobile uses integrated Search pill) */}
+      {!isMobile && (
+        <button
+          className="sidebar-toggle-fab"
+          onClick={onToggleSidebar}
+          title={sidebarCollapsed ? '展开分类检索面板' : '收起左侧面板'}
+        >
+          {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        </button>
+      )}
 
       {/* Top Floating Mode & Diff Control Dock */}
-      <div className="mode-dock">
+      {isMobile ? (
+        <div className="mobile-map-dock">
+          <div className="mobile-pill-strip">
+            <button className="m-pill m-pill-search" onClick={onToggleSidebar}>
+              <Search size={13} /> 搜站/筛选
+            </button>
+            <button
+              className={`m-pill ${commuteOpen ? 'active' : ''}`}
+              onClick={onToggleCommute}
+            >
+              <RouteIcon size={12} /> 跨城耗时
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'diff_all_layered' ? 'active-layered' : ''}`}
+              onClick={() => onChangeMapMode('diff_all_layered')}
+            >
+              三期叠层
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'diff_now_to_2026' ? 'active-diff-2026' : ''}`}
+              onClick={() => onChangeMapMode('diff_now_to_2026')}
+            >
+              →2026差异
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
+              onClick={() => onChangeMapMode('diff_2026_to_2035')}
+            >
+              →2035规划
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'timeline_gz_now' ? 'active' : ''}`}
+              onClick={() => onChangeMapMode('timeline_gz_now')}
+            >
+              ①现状
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'timeline_gba_2026' ? 'active' : ''}`}
+              onClick={() => onChangeMapMode('timeline_gba_2026')}
+            >
+              ②2026
+            </button>
+            <button
+              className={`m-pill ${mapMode === 'timeline_gba_2035' ? 'active' : ''}`}
+              onClick={() => onChangeMapMode('timeline_gba_2035')}
+            >
+              ③2035+
+            </button>
+            <button className="m-pill" onClick={onOpenKeyModal}>
+              <KeyRound size={12} /> Key
+            </button>
+          </div>
+          <div className="mobile-pill-strip mobile-region-strip">
+            {REGION_PRESETS.map((r) => (
+              <button
+                key={r.id}
+                className={`m-region-pill ${activeRegionId === r.id ? 'active' : ''}`}
+                onClick={() => onSelectRegion(r.id)}
+              >
+                {r.shortLabel}
+              </button>
+            ))}
+          </div>
+          {isolatedLineId && (
+            <div className="mobile-solo-bar">
+              <span>独显：{allLines.find((l) => l.id === isolatedLineId)?.shortName}</span>
+              <button className="icon-btn primary" style={{ height: 24, padding: '0 8px', fontSize: 11 }} onClick={onExitIsolate}>
+                恢复全网
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mode-dock">
         <div className="mode-dock-row">
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <div className="mode-group">
@@ -535,6 +615,7 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
           ) : null}
         </div>
       </div>
+      )}
 
       {/* Official @vis.gl/react-google-maps Map Container (explicit 100% height per CF2!) */}
       <div style={{ width: '100%', height: '100%', position: 'relative' }}>
