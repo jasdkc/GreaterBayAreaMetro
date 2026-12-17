@@ -79,7 +79,8 @@ interface OverlayBoundsInfo {
   tick: number;
 }
 
-const OVERLAY_PADDING = 0.6;
+const OVERLAY_PADDING_DESKTOP = 0.4;
+const OVERLAY_PADDING_MOBILE = 0.25;
 
 /**
  * Custom native Leaflet Layer mounted directly inside `.leaflet-overlay-pane`.
@@ -92,34 +93,41 @@ class NativeSvgTransitLayer extends L.Layer {
   svg: SVGSVGElement;
   private drawnCenter: L.LatLng | null = null;
   private drawnZoom: number | null = null;
+  private lastBoxSig = '';
+  private padding: number;
   private onResetCb: (info: OverlayBoundsInfo) => void;
   private tickCounter = 0;
 
-  constructor(onResetCb: (info: OverlayBoundsInfo) => void) {
+  constructor(onResetCb: (info: OverlayBoundsInfo) => void, padding: number) {
     super();
     this.onResetCb = onResetCb;
+    this.padding = padding;
     this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     this.svg.setAttribute('class', 'leaflet-zoom-animated transit-native-svg');
     this.svg.style.pointerEvents = 'none';
-    this.svg.style.overflow = 'visible';
+    this.svg.style.overflow = 'hidden';
   }
 
   onAdd(map: L.Map): this {
     map.getPanes().overlayPane.appendChild(this.svg);
     map.on('zoomanim', this.onAnimZoom, this);
     map.on('zoom', this.onZoom, this);
-    map.on('zoomend viewreset moveend resize', this.resetViewport, this);
-    this.resetViewport();
+    map.on('zoomend viewreset moveend resize', this.handleMapReset, this);
+    this.resetViewport(true);
     return this;
   }
 
   onRemove(map: L.Map): this {
     map.off('zoomanim', this.onAnimZoom, this);
     map.off('zoom', this.onZoom, this);
-    map.off('zoomend viewreset moveend resize', this.resetViewport, this);
+    map.off('zoomend viewreset moveend resize', this.handleMapReset, this);
     this.svg.remove();
     return this;
   }
+
+  private handleMapReset = () => {
+    this.resetViewport(false);
+  };
 
   private updateTransform(center: L.LatLng, zoom: number) {
     const map = this._map as L.Map & {
@@ -128,7 +136,7 @@ class NativeSvgTransitLayer extends L.Layer {
     if (!map || !this.drawnCenter || this.drawnZoom === null) return;
 
     const scale = map.getZoomScale(zoom, this.drawnZoom);
-    const viewHalf = map.getSize().multiplyBy(0.5 + OVERLAY_PADDING);
+    const viewHalf = map.getSize().multiplyBy(0.5 + this.padding);
     const currentCenterPoint = map.project(this.drawnCenter, zoom);
     const topLeftOffset = viewHalf
       .multiplyBy(-scale)
@@ -160,18 +168,30 @@ class NativeSvgTransitLayer extends L.Layer {
     L.DomUtil.setTransform(this.svg as unknown as HTMLElement, L.point(info.minX, info.minY), 1);
   }
 
-  public resetViewport = () => {
+  public setPadding(padding: number) {
+    if (this.padding === padding) return;
+    this.padding = padding;
+    this.resetViewport(true);
+  }
+
+  public resetViewport = (force = false) => {
     const map = this._map;
     if (!map) return;
 
     const size = map.getSize();
     if (size.x === 0 || size.y === 0) return;
 
-    const pad = size.multiplyBy(OVERLAY_PADDING);
+    const pad = size.multiplyBy(this.padding);
     const topLeft = map.containerPointToLayerPoint(pad.multiplyBy(-1)).round();
     const bottomRight = map.containerPointToLayerPoint(size.add(pad)).round();
     const width = Math.max(1, bottomRight.x - topLeft.x);
     const height = Math.max(1, bottomRight.y - topLeft.y);
+    const zoom = map.getZoom();
+    const center = map.getCenter();
+
+    const sig = `${topLeft.x}|${topLeft.y}|${width}|${height}|${zoom.toFixed(3)}|${center.lat.toFixed(5)}|${center.lng.toFixed(5)}`;
+    if (!force && sig === this.lastBoxSig) return;
+    this.lastBoxSig = sig;
 
     this.tickCounter += 1;
     this.onResetCb({
@@ -181,8 +201,8 @@ class NativeSvgTransitLayer extends L.Layer {
       maxY: bottomRight.y,
       width,
       height,
-      center: map.getCenter(),
-      zoom: map.getZoom(),
+      center,
+      zoom,
       tick: this.tickCounter,
     });
   };
@@ -368,7 +388,10 @@ export function VectorMapCanvas({
 
     leafletMapRef.current = map;
 
-    const overlay = new NativeSvgTransitLayer(handleOverlayReset);
+    const overlay = new NativeSvgTransitLayer(
+      handleOverlayReset,
+      isMobile ? OVERLAY_PADDING_MOBILE : OVERLAY_PADDING_DESKTOP
+    );
     overlay.addTo(map);
     overlayLayerRef.current = overlay;
     setPortalSvgEl(overlay.svg);
@@ -379,7 +402,7 @@ export function VectorMapCanvas({
       paddingBottomRight: isMobile ? [12, 64] : [24, 28],
       animate: false,
     });
-    overlay.resetViewport();
+    overlay.resetViewport(true);
 
     map.on('click', () => {
       onSelectLine(null, null);
@@ -388,7 +411,7 @@ export function VectorMapCanvas({
 
     const ro = new ResizeObserver(() => {
       map.invalidateSize({ animate: false });
-      overlay.resetViewport();
+      overlay.resetViewport(false);
     });
     ro.observe(mapContainerRef.current);
 
@@ -425,8 +448,14 @@ export function VectorMapCanvas({
       tileLayerRef.current = layer;
     }
 
-    overlayLayerRef.current?.resetViewport();
+    overlayLayerRef.current?.resetViewport(true);
   }, [basemap]);
+
+  useEffect(() => {
+    overlayLayerRef.current?.setPadding(
+      isMobile ? OVERLAY_PADDING_MOBILE : OVERLAY_PADDING_DESKTOP
+    );
+  }, [isMobile]);
 
   // Execute synchronized animated fitBounds / setView (uses Leaflet's lockstep zoomanim!)
   useEffect(() => {
@@ -475,11 +504,21 @@ export function VectorMapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overlayInfo.tick, basemap]);
 
-  // Parallel track offset spacing adapts cleanly to zoom level
+  // Parallel track offset spacing adapts cleanly to zoom level; clip to padded overlay box so
+  // off-screen GBA polylines never bloat Chromium/Skia GPU raster layers when zoomed in!
   const spacingPx = mapZoom >= 13 ? 5.6 : mapZoom >= 11 ? 4.4 : 3.2;
+  const clipBounds = useMemo(
+    () => ({
+      minX: overlayInfo.minX - 160,
+      minY: overlayInfo.minY - 160,
+      maxX: overlayInfo.maxX + 160,
+      maxY: overlayInfo.maxY + 160,
+    }),
+    [overlayInfo.minX, overlayInfo.minY, overlayInfo.maxX, overlayInfo.maxY]
+  );
   const segmentPaths = useMemo(
-    () => buildProjectedSegmentPaths(allLines, projectedStations, spacingPx),
-    [allLines, projectedStations, spacingPx]
+    () => buildProjectedSegmentPaths(allLines, projectedStations, spacingPx, clipBounds),
+    [allLines, projectedStations, spacingPx, clipBounds]
   );
 
   // Partition segments into muted background vs active foreground
@@ -769,6 +808,7 @@ export function VectorMapCanvas({
     const strokeColor = isMuted ? 'var(--map-muted-line)' : line.color;
     const opacity = isMuted ? 0.34 : emphasis === 'secondary' ? 0.94 : 1;
 
+    // Both 12+6=18 and 10+8=18 divide dashFlow's -36 evenly for seamless cycles
     const dashArray = isMuted
       ? isPlanned2035
         ? '6 5'
@@ -776,11 +816,21 @@ export function VectorMapCanvas({
       : isNew2026
         ? '12 6'
         : isPlanned2035
-          ? '9 6'
+          ? '10 8'
           : undefined;
 
     const showGlowHalo = !isMuted && (isSpotlight || isSelected || isHoveredLine);
     const glowColor = isSelected || isHoveredLine ? line.color : isNew2026 ? '#F59E0B' : line.color;
+
+    // Never run 46 simultaneous 60fps stroke-dashoffset CSS animations on mobile or bulk 2035 view —
+    // continuous SVG stroke-dashoffset invalidation overflows Chromium Android Skia GPU tile caches!
+    const dashAnimClass = isMobile
+      ? undefined
+      : !isMuted && isNew2026
+        ? 'svg-dash-flow'
+        : !isMuted && isPlanned2035 && (isSelected || isHoveredLine)
+          ? 'svg-dash-flow-slow'
+          : undefined;
 
     return (
       <g key={seg.id} style={{ opacity }}>
@@ -828,13 +878,7 @@ export function VectorMapCanvas({
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray={dashArray}
-          className={
-            !isMuted && isNew2026
-              ? 'svg-dash-flow'
-              : !isMuted && isPlanned2035 && (isSpotlight || isSelected)
-                ? 'svg-dash-flow-slow'
-                : undefined
-          }
+          className={dashAnimClass}
         />
 
         {!isMuted && isIntercity && !isNew2026 && !isPlanned2035 && (

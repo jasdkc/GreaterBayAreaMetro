@@ -899,6 +899,13 @@ select {
   animation: dashFlow 2.2s linear infinite;
 }
 
+@media (max-width: 768px), (hover: none), (prefers-reduced-motion: reduce) {
+  .svg-dash-flow,
+  .svg-dash-flow-slow {
+    animation: none !important;
+  }
+}
+
 .svg-pulse-ring {
   transform-box: fill-box;
   transform-origin: center;
@@ -1000,8 +1007,7 @@ select {
   left: 0;
   transform-origin: 0 0;
   pointer-events: none;
-  overflow: visible;
-  will-change: transform;
+  overflow: hidden;
 }
 
 /* Bottom Floating Controls & Legend */
