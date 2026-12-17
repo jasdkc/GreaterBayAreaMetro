@@ -24,6 +24,7 @@
 - React 19 + TypeScript + Vite，Leaflet 矢量地图；前端纯静态，无后端。
 - 三个视图：`vector` 交互矢量地图 / `matrix` 差异演进清单 / `original` 原图卷帘对比。
 - 数据：`src/data/lines.ts`（81 线、122 区段）、`src/data/stations.ts`（949 站）、`src/data/geography.ts`（12 城元数据）。
+- 数据快照（2026-12-17 核实）：`Phase = 'current' | 'new_2026' | 'planned_2035'`。`current` = 大湾区现状已开通 58 线 / 74 段 / 915 站（含 2026 年内已开通的 5 个区段）；`new_2026` 仅剩广州 12 号线中段、13 号线二期西段（计划 2026-12-30 12:00 开通）；`planned_2035` 46 段。详见 README 与 AGENT_WORKLOG.md 最新条目。
 - Google 地图集成已改为**免 API Key 的公开服务**：`src/utils/googleMapsPublic.ts` 统一构造嵌入 iframe 与 Maps URLs（站点详情嵌图、周边搜索、跨城路线）。**不要再用 API Key / `@vis.gl/react-google-maps` / Places API / Routes API。**
 - 常用命令：`npm run dev` / `npm run build` / `npm run lint`；无需任何 `.env` 或 API Key。
 - 详细历史、坑点（如 Google 大陆底图需 GCJ-02 纠偏）和遗留事项见 [`AGENT_WORKLOG.md`](AGENT_WORKLOG.md) 与 [`README.md`](README.md)。

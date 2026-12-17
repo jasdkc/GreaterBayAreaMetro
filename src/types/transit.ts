@@ -1,8 +1,7 @@
 export type Phase =
-  | 'current_gz'        // Map 1: 广州现网已开通 (含广佛线网及城际)
-  | 'gba_existing_2026' // Map 3: 大湾区其他城市既有运营网 (深莞港澳珠等)
-  | 'new_2026'          // Map 3 vs Map 1: 2026年底预计新开通/贯通区段
-  | 'planned_2035';     // Map 2 vs Map 3: 2035年+远期规划及在建中远期
+  | 'current'          // ① 大湾区现状：截至 2026-12-17 已开通（12 城全部现网，含 2026 年内已开通段）
+  | 'new_2026'         // ② 2026 年底前计划开通、截至 2026-12-17 尚未开通（仅广州 12 号线中段、13 号线二期西段）
+  | 'planned_2035';    // ③ 2035 年+远期规划及在建中远期
 
 export type CityId =
   | 'gz'
@@ -31,10 +30,10 @@ export type ChangeKind =
   | 'cross_city_link'; // 跨市互联互通走廊
 
 export type MapMode =
-  | 'timeline_gz_now'    // 图1：广州现状线网
-  | 'timeline_gba_2026'  // 图3：2026年底大湾区运营图
-  | 'timeline_gba_2035'  // 图2：2035年+大湾区规划图
-  | 'diff_now_to_2026'   // 差异透视：现状 → 2026年底新增
+  | 'timeline_gba_now'   // ① 大湾区现状（截至 2026-12-17 已开通）
+  | 'timeline_gba_2026'  // ② 2026年底大湾区运营图
+  | 'timeline_gba_2035'  // ③ 2035年+大湾区规划图
+  | 'diff_now_to_2026'   // 差异透视：大湾区现状 → 2026年底
   | 'diff_2026_to_2035'  // 差异透视：2026年底 → 2035+规划新增
   | 'diff_all_layered';  // 三期全景分层对照
 
@@ -100,9 +99,8 @@ export interface FilterState {
   cityFilter: 'all' | 'cross' | CityId;
   systemFilter: 'all' | SystemType;
   changeFilter: 'all' | ChangeKind;
-  showGzCurrentLayer: boolean;
-  showGbaExistingLayer: boolean;
+  showCurrentLayer: boolean;
   showNew2026Layer: boolean;
   showPlanned2035Layer: boolean;
-  onlyNewOpenedIn2026Diff: boolean;
+  onlyNew2026Diff: boolean;
 }

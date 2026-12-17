@@ -36,37 +36,29 @@ export const PHASE_META: Record<
     description: string;
   }
 > = {
-  current_gz: {
-    label: '现网已开通（广州现网）',
-    shortLabel: '广州现网',
+  current: {
+    label: '已开通运营（大湾区现状）',
+    shortLabel: '已开通',
     color: '#10B981',
     bgLight: '#ECFDF5',
     bgDark: 'rgba(16, 185, 129, 0.16)',
-    description: '对应①《广州地铁线网示意图》已开通运营线路与广佛城际',
-  },
-  gba_existing_2026: {
-    label: '现网已开通（大湾区既有）',
-    shortLabel: '湾区既有',
-    color: '#0EA5E9',
-    bgLight: '#F0F9FF',
-    bgDark: 'rgba(14, 165, 233, 0.16)',
-    description: '对应②《2026年底大湾区运营图》涵盖的深莞港澳珠等既有轨交',
+    description: '① 大湾区现状：截至 2026-12-17 已开通运营的 12 城轨交网络（含 2026 年内已开通的深圳13号线北延、穗深城际新白广段、佛山3号线中段、广清城际南延、东莞1号线等）',
   },
   new_2026: {
-    label: '2026年底预计新开通/贯通',
-    shortLabel: '2026新增',
+    label: '2026 年底计划开通（截至 2026-12-17 尚未开通）',
+    shortLabel: '年底待开',
     color: '#F59E0B',
     bgLight: '#FFFBEB',
     bgDark: 'rgba(245, 158, 11, 0.2)',
-    description: '①广州现状 → ②2026年底期间重点新增开通或全线贯通区段',
+    description: '② 2026 年底前计划开通的剩余区段：广州地铁 12 号线中段、13 号线二期西段，计划 2026-12-30 12:00 开通',
   },
   planned_2035: {
-    label: '2035年+远期规划/在建',
+    label: '2035 年+远期规划 / 在建',
     shortLabel: '2035规划',
     color: '#8B5CF6',
     bgLight: '#F5F3FF',
     bgDark: 'rgba(139, 92, 246, 0.2)',
-    description: '②2026年底 → ③2035年+新增规划新线、延伸段及跨城通道',
+    description: '③ 2035 年+新增规划新线、延伸段及跨城通道',
   },
 };
 

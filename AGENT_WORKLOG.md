@@ -141,3 +141,102 @@
 - 说明：本条为 push 成功后的留痕补记；提交后会再 push 一次（仅文档变化，会再触发一次 Pages 构建）。
 
 ---
+
+## 2026-12-17 · DeepSeek Harness（lead） · 「广州现状」升级为「整个大湾区现状」（截至 2026-12-17 核实）
+
+### 用户要求
+
+- 目前地铁资料有「广州现状」「2026 年底规划」「2035+ 规划」三张图；要把「广州现状」升级成「整个大湾区的现状」。
+- 思路：结合 2026 年底规划图，甄别哪些区段是「计划 2026 年底开通但现在还没开通」，做倒推；可借助搜索工具甄别。
+
+### 调研：原 `new_2026` 的 7 个区段逐条核实（DataPro 搜索，日期 Asia/Shanghai）
+
+| 区段 id | 线路 / 区段 | 原 expectedYear | 核实结论（截至 2026-12-17） |
+| --- | --- | --- | --- |
+| `gz-12-mid` | 广州地铁 12 号线中段 | 2026年底 | **未开通**；计划 **2026-12-30 12:00** 开通（每天 9 站，含柯子岭） |
+| `gz-13-west` | 广州地铁 13 号线二期西段 | 2026年底 | **未开通**；计划 **2026-12-30 12:00** 开通（与 12 号线中段同日） |
+| `fs-3-mid` | 佛山地铁 3 号线中段 | 2026年底 | **已开通**：2026-06-18 贯通运营 |
+| `ic-gz-qy-south` | 广清城际南延段 | 2026年底 | **已开通**：2026-01-28 |
+| `ic-ss-xbg` | 穗深城际新白广段（竹料至新塘南） | 2026年 | **已开通**：2026-07-31，穗深城际全线贯通 |
+| `sz-13-north` | 深圳地铁 13 号线二期北延段 | 2026年6月 | **已开通**：2026-06-28 |
+| `dg-1-p1` | 东莞地铁 1 号线一期 | 2025年底/2026运营 | **已开通**：2025-11-28 开通试运营 |
+
+- 结论：**只有 `gz-12-mid`、`gz-13-west` 两段是「2026 年底计划开通、截至 2026-12-17 尚未开通」**；其余 5 段已开通 → 属于「大湾区现状」。
+- DataPro 查询 trace_id（可复查）：广州两段 `fd8ae59a7ef44afeb7686947986edd13`；佛山 `8c4dc64995c847c9a14554b29c822ee6`；广清 `eec2f2cb64814691afa51095d73609af`；穗深 `5f16381404394a8b8e1dfc79b3c60efa`；深13 `69d9c750d7c34783b867e96ea4b85ca3`；东莞 `190cb63ff48c40eebc36835ccac97850`；12 号线 9 站名单 `3eaf25abd4e04460a0d25ece7b9f560a`；13 号线西段站名单 `146857a49a9948e8bccb2a145b444a12`；广清南延站名单 `3abdb3cbc49f44ef8c7a90af3e5d9dc2`；花城街站 `47332f6b46eb495c9fe6adab1bd8ff98`。
+- ⚠ 一个宽泛汇总查询「2026年大湾区新开通线路」只返回 2 条（深13北延、穗深城际），明显不全；**以逐条核实结果为准**。
+- 另查出与本库旧数据的差异（本轮**不改**站名 / 坐标 / 线路几何，只改状态）：
+  - 13 号线二期西段官方站名清单为：鸦岗、庆丰、凰岗、槎龙、松洲、罗冲围、西洲、西场、彩虹桥、仓边路、竹丝岗、梅东路、花城广场北、石牌南、暨大、员村山顶、纪念堂、执信、天河公园（本库仍是旧规划站名：朝阳/槎头/松溪/建设六马路/农林下路/冼村/马场…，共 19 站；`朝阳` 的 aliases 已含「鸦岗」）。
+  - 广清南延官方 4 站：广州白云站、白云湖站、江高站、神山站；本库为简化的「广州北站 — 江府 — 广州白云站」，其中 `江府` 站仍为 `planned_2035`。
+  - `花城街` 站经核实是既有广州东环城际站（2020-11-30 起运营），不是新站；本轮保持 `current`。
+
+### 数据模型与数据改动
+
+- **Phase 从 4 类合并为 3 类**：`current`（① 大湾区现状：全部 12 城已开通）/ `new_2026`（② 截至 2026-12-17 仍待开通，仅 2 段）/ `planned_2035`（③ 2035+ 规划）。
+  - `current_gz`、`gba_existing_2026` → `current`；
+  - 原 `new_2026` 中 5 个已开通区段 → `current`；`gz-12-mid`、`gz-13-west` 保留 `new_2026`；
+  - `planned_2035` 不动。
+- **数量（改造后）**：区段 122 = `current` 74 + `new_2026` 2 + `planned_2035` 46（改造前为 current_gz 29 / gba_existing 40 / new_2026 7 / planned 46）。
+- **站点（改造后）**：949 = `current` 915 + `new_2026` 16 + `planned_2035` 18（改造前 377 / 504 / 50 / 18）。`new_2026` 16 站：景泰、柯子岭、麓湖、建设六马路、朝阳、庆丰、凰岗、槎头、松溪、罗冲围、仓边路、农林下路、梅东路、花城广场北、石牌南、马场。
+  - 旧 `current_gz` / `gba_existing_2026` 站 → `current`；旧 `new_2026` 站中，仍挂在待开通区段上的 16 站保留 `new_2026`，其余 34 站随已开通区段 → `current`；旧 `planned_2035` 站保持。
+  - 注意：`江府`、`古洞` 的 `station.phase` 仍是 `planned_2035`（因为旧数据如此），但 `江府` 所在 `ic-gz-qy-south`、`古洞` 所在 `hk-ear-lmc` 的 segment 已为 `current`（后者原 `expectedYear` 就写着「已开通（古洞2027）」）。这是接手前就存在的数据不一致，本轮未动。
+- **线路数**：有 `current` 的线路 **58 条**；`new_2026` 只出现在 `gz-12`、`gz-13` 两条线；纯 `planned_2035` 的 23 条。
+- **文字改动**（`src/data/lines.ts`）：
+  - 已开通 5 段 `expectedYear`：`fs-3-mid` → 已开通（2026.06.18）；`ic-gz-qy-south` → 已开通（2026.01.28）；`ic-ss-xbg` → 已开通（2026.07.31）；`sz-13-north` → 已开通（2026.06.28）；`dg-1-p1` → 已开通（2025.11.28）；并更新对应 note。
+  - 已变更线路名 / 简介的 line：`fs-3`、`sz-13`、`dg-1`（去掉「2026 年底中段贯通！」等计划语气）；`ic-gz-qy`、`ic-ss` 的 summary 更新为已开通表述。
+  - 待开通 2 段：`gz-12-mid`、`gz-13-west` 的 expectedYear → `2026.12.30`；note 写明「计划 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）」；名称/简介改精确日期。
+  - `gz-12-mid` 的 label 补上漏掉的 `柯子岭`（其 stationId 一直在序列里）；呼应 DataPro 的 9 站名单。
+  - 文件顶部注释更新为 3 阶段说明。
+
+### 代码改动
+
+- `src/types/transit.ts`：`Phase` → `current | new_2026 | planned_2035`；`MapMode` 的 `timeline_gz_now` → **`timeline_gba_now`**；`FilterState`：`showGzCurrentLayer` + `showGbaExistingLayer` → `showCurrentLayer`；`onlyNewOpenedIn2026Diff` → `onlyNew2026Diff`。
+- `src/utils/transitHelpers.ts`：
+  - `isPhaseVisibleInMode`：now=仅 `current`；2026= `current + new_2026`；diff_now_to_2026=两者（勾选 onlyNew2026Diff 则只留 `new_2026`，`planned_2035` 始终隐藏）；分层模式按 `showCurrentLayer / showNew2026Layer / showPlanned2035Layer`。
+  - `getSegmentEmphasis`：`diff_now_to_2026` 下 `new_2026` spotlight、其余 muted（不再有「湾区他城 secondary」）；其余时间线逻辑按新阶段调整。
+  - `getLineStatusSummary` 标签改：`已开通运营` / `已开通 → 2035延伸` / `2026年底贯通` / `2026年底新开` / `2035+规划新线`；`getStationConnections` 的 phaseOrder 改成 0/1/2。
+  - `computeNetworkStats`：`gzCurrentLines` → `currentLines`，新增 `currentSegments`，移除 `gba2026Lines`。
+- `src/utils/railRouter.ts`：`era === 'now'` 用 `phase === 'current'`；2026 仍为 `phase !== 'planned_2035'`。
+- `src/data/geography.ts`：`PHASE_META` 改为 3 项（`已开通` / `年底待开` / `2035规划`），描述更新为 2026-12-17 快照。
+- `src/App.tsx`：
+  - INITIAL_FILTERS / handleResetFilters 用新字段；
+  - `timeline_gba_now` 切换时镜头回到大湾区全景；
+  - 新增 `pending2026Bounds`（由 `new_2026` 区段站点自动求 bbox，pad 0.022°/0.028°）；进入 `diff_now_to_2026` 时镜头聚焦该范围（2026-12-30 待开通的 2 段都在广州市区，Z 约 12，可看清琥珀虚线）；
+  - `ensureLineVisibleInMode` / `handleSelectStation` 用 `current`、`new_2026` 判断；
+  - 其余旧字段名同步。
+- `src/components/VectorMapCanvas.tsx`：
+  - `MODE_DESCRIPTIONS` 全部改写（大湾区现状 / 仅剩 2 段待开通 / 聚焦范围说明等）；
+  - 桌面 + 移动端模式按钮文案：`① 大湾区现状`、`现状 → 2026年底`、`✨ →2026年底` 等；
+  - 分层开关从 4 个合并为 3 个：`① 大湾区现状` / `② 2026年底待开通` / `③ 2035年+规划`（移动 popover 与桌面 layer-bar 同步）；
+  - 差异过滤勾选文案：`仅看 2026 年底待开通区段`；图例改 `已开通运营（大湾区现状）` / `2026年底待开通` / `2035年+规划`；
+  - 其余 phase 判断沿用新值。
+- `src/components/DetailDrawer.tsx`：站点接入统计/分组与线路三图步骤改用 `current`：`① 大湾区现状`、`已开通接入线路`、`2026年底待开通接入` 等；站 / 线状态显示按新阶段。
+- `src/components/DiffMatrixView.tsx`：KPI 与文案改为「大湾区现状 58 条 / 74 段」「①→② 仅剩 +2 段，均 2026-12-30 开通」，列表 tab 改「大湾区现状 → 2026年底 待开通清单」；描述说明 5 段已开通计入现状。
+- `src/components/TopBar.tsx`：品牌副标题 `大湾区现状 ↔ 2026年底 ↔ 2035+规划`；KPI 文案 `2026年底待开 2 段`；kpi title 加「现状核实截至 2026-12-17」。
+- `src/components/FilterSidebar.tsx`：阶段筛选芯片文案 `已开通` / `2026年底待开`。
+- `src/components/OriginalMapsCompare.tsx`：原图①仍是广州旧图（不改其原图标题/组合），但提示框加了一行说明「原图①沿用广州地铁现网示意图；交互矢量图①已按 2026-12-17 升级为 12 城线网」。
+- `README.md`：更新三期快照表格、2026 年 7 段核实结果表、阶段合并说明；`AGENTS.md` 项目速览加入新快照数据。
+- **未改**：`src/styles/theme.css`（`.gmp-*` 旧样式仍在）；Google 地图嵌入与通勤工具逻辑；其他视图的 Leaflet / SVG 渲染算法。
+
+### 验证（2026-12-17 约 17:00 前）
+
+- `npm run build` ✅（`tsc -b && vite build`；`dist/assets/index-D4O2gSuO.js` 639.68 kB gzip 179.78 kB）。
+- `npm run lint` ✅ 0 errors / 9 warnings（与之前相同的旧 hooks warnings）。
+- 数据完整性脚本 ✅：81 lines / 949 stations / 122 segments；所有 segment.stationId 都有对应 station；phase 值均合法；计数如上；结构未变（除 phase 与白名单文字）。
+- Chrome headless + CDP 对 `http://localhost:5173` 实测（1440×900）：
+  - 顶栏显示 `大湾区现状 ↔ 2026年底 ↔ 2035+规划`，KPI `81 条线 · 949 站 | 2026年底待开 2 段 | 2035规划 46 段`；阶段芯片 `已开通 / 2026年底待开 / 2035规划`。
+  - 点 `① 大湾区现状`：显示 12 城全量已开通线网（截图可见深圳/东莞/佛山/中山/珠海/香港/澳门等，不再只广州）；横幅说明含 2026 年内已开通的 5 段。
+  - 点 `② 2026年底`：现状 + 2 段待开通可见；横幅说明剩下 2 段与 12-30 12:00。
+  - 点 `现状 → 2026年底`：自动聚焦到广州待开通范围（Z 约 12），12 号线中段、13 号线二期西段呈琥珀流光虚线；勾选 `仅看 2026 年底待开通区段` 后仅显示该 2 段。
+  - 差异演进清单：KPI 卡 `① 大湾区现状线网 58 条` / `①→② +2 段` / `②→③ +46 段`；to2026 tab 文案「大湾区现状 → 2026年底 待开通清单 (2)」，卡片仅 2 张（12 号线中段、13 号线二期西段，2026.12.30）；to2035 仍 46 张。
+  - 搜索「敦厚」→ 站点抽屉：① 大湾区现状 1 条线、已开通接入线路 (1) 佛3 中段（已开通（2026.06.18））；搜索「景泰」→ ① 大湾区现状 0 条线、2026年底待开通接入 (1) 广12 中段（2026.12.30）。
+  - 移动端 390×844：m-pill 含 `① 大湾区现状 / ✨ →2026年底 / ② 2026年底`；图层面板 3 项正确；点差异透视后聚焦广州待开通范围（截图可见 12 / 13 琥珀线）。
+  - 控制台仅 1 个既有 favicon.ico 404，无 JS 异常。
+  - 测试截图在 `%TEMP%\gba-test-round2\`（临时，未入库）；脚本 `%TEMP%\cdp_app_test_round2.mjs`、`%TEMP%\cdp_mobile_test2.mjs`。
+
+### 遗留 / 注意
+
+- `江府`、`古洞` 的 station.phase 与所在 segment 的新阶段不一致（见上）；13 号线西段 / 广清南延站名仍是旧库版本；本轮只做状态倒推，未对站名、坐标做数据治理。
+- 若之后日期跨过 2026-12-30（两条线开通），需再次把 `gz-12-mid`、`gz-13-west` 归入 `current`，更新 expectedYear / note / 界面硬编码的「2 段」「12-30」数字、`pending2026Bounds` 相关文案，以及 `PHASE_META` 描述。
+- 未 push（本轮用户未要求）；本地 commit 见 `git log` 最新一条（`feat: upgrade current snapshot to whole GBA with 2026-12 verification`）。若要上线需用户明确指示，push 后 GitHub Actions 会自动构建部署。
+
+---

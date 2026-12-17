@@ -399,6 +399,9 @@ export function OriginalMapsCompare() {
             : layout === 'blend'
               ? '滑动上方透明度滑块，看2035+新线在2026原图上渐显！'
               : '左右双图缩放与平移完全同步，方便精细核对两张图纸。'}
+          <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border-subtle)', fontSize: 10.5 }}>
+            注：原图①沿用《广州地铁现网示意图》原始资料；交互矢量图的「① 大湾区现状」已按 2026-12-17 的已开通范围升级为 12 城线网。
+          </div>
         </div>
       </div>
     </div>

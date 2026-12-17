@@ -23,7 +23,7 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
 }
 
 function phaseAllowedForEra(phase: Phase, era: 'now' | '2026' | '2035'): boolean {
-  if (era === 'now') return phase === 'current_gz' || phase === 'gba_existing_2026';
+  if (era === 'now') return phase === 'current';
   if (era === '2026') return phase !== 'planned_2035';
   return true;
 }

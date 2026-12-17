@@ -6,8 +6,8 @@ import type { CityId, LineSegment, MapMode, TransitLine } from '../types/transit
 interface DiffMatrixViewProps {
   lines: TransitLine[];
   stats: {
-    gzCurrentLines: number;
-    gba2026Lines: number;
+    currentLines: number;
+    currentSegments: number;
     total2035Lines: number;
     new2026Segments: number;
     planned2035Segments: number;
@@ -58,20 +58,22 @@ export function DiffMatrixView({ lines, stats, onJumpToLineOnMap }: DiffMatrixVi
         {/* Top Summary KPI Cards */}
         <div className="kpi-grid">
           <div className="kpi-card">
-            <span className="kpi-card-label">① 广州现状线网</span>
+            <span className="kpi-card-label">① 大湾区现状线网</span>
             <span className="kpi-card-value" style={{ color: '#10b981' }}>
-              {stats.gzCurrentLines} 条
+              {stats.currentLines} 条
             </span>
-            <span className="kpi-card-desc">广州现网地铁、广佛衔接及首批公交化城际</span>
+            <span className="kpi-card-desc">
+              截至 2026-12-17 已开通 {stats.currentSegments} 段（12 城地铁、城际、有轨 / 磁浮）
+            </span>
           </div>
 
           <div className="kpi-card">
-            <span className="kpi-card-label">① → ② · 2026年底核心新增/贯通</span>
+            <span className="kpi-card-label">① → ② · 2026年底待开通/贯通</span>
             <span className="kpi-card-value" style={{ color: '#f59e0b' }}>
               +{stats.new2026Segments} 段
             </span>
             <span className="kpi-card-desc">
-              广12中段、广13西段、佛3中段、穗深双机场、深13北延、莞1成网等
+              仅剩广州 12 号线中段、13 号线二期西段（计划 12-30 开通）；其余 2026 年新线已开通并计入现状
             </span>
           </div>
 
@@ -106,7 +108,7 @@ export function DiffMatrixView({ lines, stats, onJumpToLineOnMap }: DiffMatrixVi
                 setCityGroup('all');
               }}
             >
-              <Flame size={14} /> 现状 → 2026年底 近期开通/贯通清单 ({entries2026.length})
+              <Flame size={14} /> 大湾区现状 → 2026年底 待开通清单 ({entries2026.length})
             </button>
             <button
               className={`mode-btn ${tab === 'to2035' ? 'active-diff-2035' : ''}`}
@@ -164,8 +166,9 @@ export function DiffMatrixView({ lines, stats, onJumpToLineOnMap }: DiffMatrixVi
               <>
                 <Sparkles size={16} color="#f59e0b" />
                 <span>
-                  对比<strong>① 广州现状图</strong>与<strong>② 2026年底大湾区图</strong>：除纳入深莞港澳珠既有线外，以下
-                  <strong> {entries2026.length} 大核心区段</strong>为近期即将/刚完成开通贯通的关键增量。
+                  对比<strong>① 大湾区现状图</strong>与<strong>② 2026年底大湾区图</strong>：截至 2026-12-17，仅剩
+                  <strong> {entries2026.length} 个区段</strong>计划在年底前开通（广州 12 号线中段、13 号线二期西段 →
+                  2026-12-30 12:00）；其余 2026 年规划新线已开通并计入现状。
                 </span>
               </>
             ) : (

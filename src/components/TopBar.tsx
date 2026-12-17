@@ -30,7 +30,7 @@ export function TopBar({
           </div>
           <div className="brand-text">
             <span className="brand-title">轨道上的大湾区 · 轨交演进地图</span>
-            <span className="brand-sub">广州现状 ↔ 2026年底大湾区 ↔ 2035+规划</span>
+            <span className="brand-sub">大湾区现状 ↔ 2026年底 ↔ 2035+规划</span>
           </div>
         </div>
 
@@ -59,12 +59,12 @@ export function TopBar({
         </nav>
 
         <div className="topbar-actions">
-          <div className="kpi-pill" title="已收录大湾区12城全量轨交线路、全部换乘与非换乘站点及分期演变区段">
+          <div className="kpi-pill" title="已收录大湾区12城全量轨交线路、全部换乘与非换乘站点及分期演变区段（现状核实截至 2026-12-17）">
             <span className="kpi-dot" style={{ background: '#10b981' }} />
             <span>{stats.total2035Lines} 条线 · {stats.stationCount} 站</span>
             <span style={{ opacity: 0.4 }}>|</span>
             <span className="kpi-dot" style={{ background: '#f59e0b' }} />
-            <span>2026新增 {stats.new2026Segments} 段</span>
+            <span>2026年底待开 {stats.new2026Segments} 段</span>
             <span style={{ opacity: 0.4 }}>|</span>
             <span className="kpi-dot" style={{ background: '#8b5cf6' }} />
             <span>2035规划 {stats.planned2035Segments} 段</span>
