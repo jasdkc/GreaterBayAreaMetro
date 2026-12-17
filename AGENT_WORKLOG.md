@@ -239,4 +239,15 @@
 - 若之后日期跨过 2026-12-30（两条线开通），需再次把 `gz-12-mid`、`gz-13-west` 归入 `current`，更新 expectedYear / note / 界面硬编码的「2 段」「12-30」数字、`pending2026Bounds` 相关文案，以及 `PHASE_META` 描述。
 - 未 push（本轮用户未要求）；本地 commit 见 `git log` 最新一条（`feat: upgrade current snapshot to whole GBA with 2026-12 verification`）。若要上线需用户明确指示，push 后 GitHub Actions 会自动构建部署。
 
+## 2026-12-17 · DeepSeek Harness（lead）· 更正：游戏迁出本仓库，恢复为单项目仓库
+
+- 背景：同日早些时候，另一个并行会话误将《曜环铁骑：无尽万人无双 3D》作为子项目发布到本仓库 `public/game/index.html`（`1da659b`、`df50b9d`、`50fb990`），并在本仓库新增了 `WORKLOG.md` 和游戏版 `AGENTS.md`；轨交地图会话在合并时把两份日志整合进了 `AGENTS.md`。
+- 用户更正：「不是在项目下面搞子项目，而是开一个全新的项目」——游戏应当是独立 GitHub 仓库，不应占用本仓库。
+- 本轮清理（本条所在 commit，提交信息 `docs: remove game subproject from metro repo (moved to standalone repo)`）：
+  - 删除 `public/game/index.html` 与 `WORKLOG.md`（游戏源码 / 日志已迁到独立仓库）；
+  - `AGENTS.md` 收敛为只描述本仓库（轨交地图）：移除「两个项目」的表格行与游戏章节，顶部留一条更正说明指向新仓库；
+  - **未改**任何轨交地图源码、依赖、`package.json`、workflow、README，也未改写本日志已有的历史条目；`e768232` 等轨交地图工作原样保留。
+- 游戏新仓库：https://github.com/jasdkc/yaohuan-tieqi （公开，main；根目录即游戏页面）；在线 https://jasdkc.github.io/yaohuan-tieqi/ 。游戏的操作日志今后只写新仓库的 `WORKLOG.md`，不再写本仓库。
+- 验证：本清理提交触发 GitHub Actions Pages 部署成功（run 见 GitHub Actions 该提交记录）；`https://jasdkc.github.io/GreaterBayAreaMetro/game/` → 404 已下线；`https://jasdkc.github.io/GreaterBayAreaMetro/` → 200，轨交地图页面与 `index-BIEKl-UY.js` 等资源正常。
+
 ---
