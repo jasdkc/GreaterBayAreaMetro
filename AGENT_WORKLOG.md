@@ -103,3 +103,12 @@
 - `src/App.tsx`、部分 `DetailDrawer.tsx` / `GoogleStationEmbed.tsx` 的改动来自 Antigravity 半成品，已包含在本轮提交中。
 
 ---
+
+## 2026-12-17 · DeepSeek Harness（lead） · 按用户要求 push 到 GitHub
+
+- 用户要求：「直接帮我push上去」。
+- 操作：把 `main` 推送到 `origin`（`https://github.com/jasdkc/GreaterBayAreaMetro.git`）。推送内容包含 `e768232`（免 Key Google 改造）以及本条留痕提交。
+- 预期副作用：push 到 `main` 会触发 GitHub Actions `Deploy GBA Transit Map to GitHub Pages`（`.github/workflows/deploy-pages.yml`）构建并发布 `dist/`。
+- 之后接手的 Agent：可先 `git fetch origin && git status -sb` 确认本地与 `origin/main` 是否同步；需要的话到 GitHub Actions / Pages 查看部署结果。本轮没有改任何代码 / 依赖，只追加本记录。
+
+---
