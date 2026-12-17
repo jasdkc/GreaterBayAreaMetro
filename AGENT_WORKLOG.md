@@ -129,3 +129,15 @@
 - 未改任何轨交地图源码 / 依赖；`public/game/index.html` 会被 Vite 原样复制到 `dist/game/index.html`（构建时验证）。
 
 ---
+
+## 2026-12-17 · DeepSeek Harness（lead） · push 成功 + GitHub Pages 部署验证
+
+- `git push origin main` 成功：`50fb990..7bbdb38`；远端 `refs/heads/main` = `7bbdb3851b11cb1dee2781b7094b2a3df0e1944e`，与本地 HEAD 一致；`git status -sb` 显示 `## main...origin/main`（已同步）。
+- 触发 GitHub Actions run `50008005330`（head_sha `7bbdb38`，https://github.com/jasdkc/GreaterBayAreaMetro/actions/runs/50008005330 ）：build ✅ / deploy ✅（completed success，约 16:14 +08）。
+- 线上验证（带 cache-buster）：
+  - https://jasdkc.github.io/GreaterBayAreaMetro/ → HTTP 200，HTML 引用新 bundle `assets/index-BIEKl-UY.js`（与本地 build 一致）；
+  - bundle HTTP 200，646,077 bytes；包含 `output=embed`、`maps.google.com`；**不包含** `VITE_GOOGLE_MAPS_API_KEY` / `vis.gl` / `google.maps.routes`；
+  - https://jasdkc.github.io/GreaterBayAreaMetro/game/ → HTTP 200，384,179 bytes，标题仍为「曜环铁骑」（游戏子页面未被破坏）。
+- 说明：本条为 push 成功后的留痕补记；提交后会再 push 一次（仅文档变化，会再触发一次 Pages 构建）。
+
+---
