@@ -3,8 +3,6 @@ import { createPortal } from 'react-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
-  Eye,
-  Layers,
   Map as MapIcon,
   Maximize2,
   Minus,
@@ -13,13 +11,11 @@ import {
   Plus,
   Route as RouteIcon,
   Search,
-  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { CITY_META, PHASE_META, REGION_PRESETS } from '../data/geography';
 import { STATIONS } from '../data/stations';
 import type {
-  FilterState,
   LabelAnchor,
   LineSegment,
   MapMode,
@@ -49,8 +45,6 @@ interface VectorMapCanvasProps {
   hasActiveSearchOrFilter: boolean;
   mapMode: MapMode;
   onChangeMapMode: (mode: MapMode) => void;
-  filters: FilterState;
-  onChangeFilters: (next: Partial<FilterState>) => void;
   selectedLineId: string | null;
   selectedSegmentId: string | null;
   isolatedLineId: string | null;
@@ -238,12 +232,9 @@ function getLabelOffset(anchor: LabelAnchor = 'top'): {
 }
 
 const MODE_DESCRIPTIONS: Record<MapMode, string> = {
-  timeline_gba_now: '当前展示【① 大湾区现状】：截至 2026-12-17 已开通运营的 12 城线网（含 2026 年内已开通的深圳13号线北延、穗深城际新白广段、佛山3号线中段、广清城际南延、东莞1号线等）。',
-  timeline_gba_2026: '当前展示【② 2026年底大湾区运营图】：大湾区现状 + 2026 年底前计划开通的剩余区段（广州12号线中段、13号线二期西段，计划 12 月 30 日 12:00 开通）。',
-  timeline_gba_2035: '当前展示【③ 2035年+规划图】：实线为已开通、流光为 2026 年底待开通区段、虚线为 2035+ 远期规划。',
-  diff_now_to_2026: '差异透视【① 大湾区现状 → ② 2026年底】：已开通线网淡化为底图，流光高亮 2026 年底前待开通的 2 个区段（广州12号线中段、13号线二期西段）。',
-  diff_2026_to_2035: '差异透视【② 2026年底 → ③ 2035+规划】：2026 年底成网线路淡化为灰底，所有未来新线与跨城通道高亮发光！',
-  diff_all_layered: '三期全景叠层对照：完整收录 949 座真实站点，放大地图即可查看每一座非换乘站与街道细节。',
+  timeline_gba_2026: '当前展示【① 2026 年底大湾区线网】：12 城 58 条线 / 76 段（含计划 2026-12-30 12:00 开通的广州 12 号线中段、13 号线二期西段）。',
+  timeline_gba_2035: '当前展示【② 2035 年+规划线网】：2026 年底线网 + 2035+ 规划新增（虚线为 2035 年新增 / 延伸 / 跨城通道）。',
+  diff_2026_to_2035: '差异透视【只对比 2035 年新增】：2026 年底线网淡化为底图，高亮 2035+ 新增 / 延伸 / 跨城通道。',
 };
 
 const BASEMAP_TILES: Record<
@@ -282,8 +273,6 @@ export function VectorMapCanvas({
   hasActiveSearchOrFilter,
   mapMode,
   onChangeMapMode,
-  filters,
-  onChangeFilters,
   selectedLineId,
   selectedSegmentId,
   isolatedLineId,
@@ -334,7 +323,6 @@ export function VectorMapCanvas({
   const [userPickedBasemap, setUserPickedBasemap] = useState(false);
   const [legendCollapsed, setLegendCollapsed] = useState(() => isMobile);
   const [userToggledLegend, setUserToggledLegend] = useState(false);
-  const [mobileLayersOpen, setMobileLayersOpen] = useState(false);
   const [mobileBasemapOpen, setMobileBasemapOpen] = useState(false);
 
   // Auto-collapse legend on mobile OR when Detail Drawer opens so controls never overlap
@@ -552,7 +540,7 @@ export function VectorMapCanvas({
       const matchesFilter = !hasActiveSearchOrFilter || filteredLineIds.has(line.id);
 
       for (const seg of line.segments) {
-        if (!isPhaseVisibleInMode(seg.phase, mapMode, filters)) continue;
+        if (!isPhaseVisibleInMode(seg.phase, mapMode)) continue;
 
         const baseEmphasis = getSegmentEmphasis(seg.phase, mapMode);
         const isHovered = hoveredLineId === line.id;
@@ -601,7 +589,6 @@ export function VectorMapCanvas({
     filteredLineIds,
     hasActiveSearchOrFilter,
     mapMode,
-    filters,
     hoveredLineId,
     selectedLineId,
     selectedSegmentId,
@@ -745,9 +732,7 @@ export function VectorMapCanvas({
 
       const isSelected = selectedLineId === line.id;
       const isDiffSpotlight =
-        (mapMode === 'diff_now_to_2026' && segment.phase === 'new_2026') ||
-        (mapMode === 'diff_2026_to_2035' && segment.phase === 'planned_2035') ||
-        (mapMode === 'timeline_gba_2026' && segment.phase === 'new_2026');
+        mapMode === 'diff_2026_to_2035' && segment.phase === 'planned_2035';
 
       if (!(isSelected || isDiffSpotlight || (mapZoom >= 12.0 && emphasis !== 'muted'))) {
         continue;
@@ -808,35 +793,30 @@ export function VectorMapCanvas({
             ? 2.3
             : baseWidth;
 
-    const isNew2026 = seg.phase === 'new_2026';
     const isPlanned2035 = seg.phase === 'planned_2035';
 
     const strokeColor = isMuted ? 'var(--map-muted-line)' : line.color;
     const opacity = isMuted ? 0.34 : emphasis === 'secondary' ? 0.94 : 1;
 
-    // Both 12+6=18 and 10+8=18 divide dashFlow's -36 evenly for seamless cycles
+    // 10+8=18 divides dashFlow's -36 evenly for seamless cycles
     const dashArray = isMuted
       ? isPlanned2035
         ? '6 5'
         : undefined
-      : isNew2026
-        ? '12 6'
-        : isPlanned2035
-          ? '10 8'
-          : undefined;
+      : isPlanned2035
+        ? '10 8'
+        : undefined;
 
     const showGlowHalo = !isMuted && (isSpotlight || isSelected || isHoveredLine);
-    const glowColor = isSelected || isHoveredLine ? line.color : isNew2026 ? '#F59E0B' : line.color;
+    const glowColor = line.color;
 
     // Never run 46 simultaneous 60fps stroke-dashoffset CSS animations on mobile or bulk 2035 view —
     // continuous SVG stroke-dashoffset invalidation overflows Chromium Android Skia GPU tile caches!
     const dashAnimClass = isMobile
       ? undefined
-      : !isMuted && isNew2026
-        ? 'svg-dash-flow'
-        : !isMuted && isPlanned2035 && (isSelected || isHoveredLine)
-          ? 'svg-dash-flow-slow'
-          : undefined;
+      : !isMuted && isPlanned2035 && (isSelected || isHoveredLine)
+        ? 'svg-dash-flow-slow'
+        : undefined;
 
     return (
       <g key={seg.id} style={{ opacity }}>
@@ -864,7 +844,7 @@ export function VectorMapCanvas({
           />
         )}
 
-        {!isMuted && (isNew2026 || isPlanned2035) && (
+        {!isMuted && isPlanned2035 && (
           <path
             d={pathInfo.d}
             fill="none"
@@ -887,7 +867,7 @@ export function VectorMapCanvas({
           className={dashAnimClass}
         />
 
-        {!isMuted && isIntercity && !isNew2026 && !isPlanned2035 && (
+        {!isMuted && isIntercity && !isPlanned2035 && (
           <path
             d={pathInfo.d}
             fill="none"
@@ -993,11 +973,7 @@ export function VectorMapCanvas({
                     : 2.9) * zoomScaleR;
 
           const phaseColor =
-            st.phase === 'new_2026'
-              ? '#F59E0B'
-              : st.phase === 'planned_2035'
-                ? '#8B5CF6'
-                : CITY_META[st.city].color;
+            st.phase === 'planned_2035' ? '#8B5CF6' : CITY_META[st.city].color;
 
           const offset = getLabelOffset(st.labelPos);
           const fontSize =
@@ -1064,7 +1040,7 @@ export function VectorMapCanvas({
                 strokeWidth={st.tier === 'mega' || isSelected ? 2.4 : st.tier === 'standard' ? 1.5 : 2.0}
               />
 
-              {(st.phase === 'new_2026' || st.phase === 'planned_2035') && (
+              {st.phase === 'planned_2035' && (
                 <circle r={Math.max(1.5, radius * 0.45)} fill={phaseColor} />
               )}
 
@@ -1129,49 +1105,23 @@ export function VectorMapCanvas({
               <span>{hasActiveSearchOrFilter ? '已筛选' : '搜站/筛选'}</span>
             </button>
             <button
-              className={`m-pill ${mapMode === 'diff_all_layered' ? 'active-layered' : ''}`}
-              onClick={() => onChangeMapMode('diff_all_layered')}
-            >
-              三期叠层
-            </button>
-            <button
-              className={`m-pill ${mapMode === 'diff_now_to_2026' ? 'active-diff-2026' : ''}`}
-              onClick={() => onChangeMapMode('diff_now_to_2026')}
-            >
-              ✨ →2026年底
-            </button>
-            <button
-              className={`m-pill ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
-              onClick={() => onChangeMapMode('diff_2026_to_2035')}
-            >
-              🚀 →2035规划
-            </button>
-            <button
-              className={`m-pill ${mapMode === 'timeline_gba_now' ? 'active' : ''}`}
-              onClick={() => onChangeMapMode('timeline_gba_now')}
-            >
-              ① 大湾区现状
-            </button>
-            <button
               className={`m-pill ${mapMode === 'timeline_gba_2026' ? 'active' : ''}`}
               onClick={() => onChangeMapMode('timeline_gba_2026')}
             >
-              ② 2026年底
+              ① 2026年底
             </button>
             <button
               className={`m-pill ${mapMode === 'timeline_gba_2035' ? 'active' : ''}`}
               onClick={() => onChangeMapMode('timeline_gba_2035')}
             >
-              ③ 2035+
+              ② 2035+规划
             </button>
-            {(mapMode === 'diff_all_layered' || mapMode === 'diff_now_to_2026') && (
-              <button
-                className={`m-pill ${mobileLayersOpen ? 'active' : ''}`}
-                onClick={() => setMobileLayersOpen((v) => !v)}
-              >
-                <SlidersHorizontal size={12} /> 图层
-              </button>
-            )}
+            <button
+              className={`m-pill ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
+              onClick={() => onChangeMapMode('diff_2026_to_2035')}
+            >
+              ✨ 35年新增
+            </button>
             <button
               className={`m-pill ${commuteOpen ? 'active' : ''}`}
               onClick={onToggleCommute}
@@ -1209,74 +1159,24 @@ export function VectorMapCanvas({
             </div>
           )}
 
-          {/* Optional Popover for Layer Toggles */}
-          {mobileLayersOpen && (
-            <div className="mobile-popover-card">
-              {mapMode === 'diff_now_to_2026' ? (
-                <label className="layer-toggle">
-                  <input
-                    type="checkbox"
-                    checked={filters.onlyNew2026Diff}
-                    onChange={(e) =>
-                      onChangeFilters({ onlyNew2026Diff: e.target.checked })
-                    }
-                  />
-                  仅看 2026 年底待开通区段
-                </label>
-              ) : (
-                <>
-                  <label className="layer-toggle">
-                    <input
-                      type="checkbox"
-                      checked={filters.showCurrentLayer}
-                      onChange={(e) => onChangeFilters({ showCurrentLayer: e.target.checked })}
-                    />
-                    <span className="kpi-dot" style={{ background: '#10b981' }} /> ① 大湾区现状
-                  </label>
-                  <label className="layer-toggle">
-                    <input
-                      type="checkbox"
-                      checked={filters.showNew2026Layer}
-                      onChange={(e) => onChangeFilters({ showNew2026Layer: e.target.checked })}
-                    />
-                    <span className="kpi-dot" style={{ background: '#f59e0b' }} /> ② 2026年底待开通
-                  </label>
-                  <label className="layer-toggle">
-                    <input
-                      type="checkbox"
-                      checked={filters.showPlanned2035Layer}
-                      onChange={(e) => onChangeFilters({ showPlanned2035Layer: e.target.checked })}
-                    />
-                    <span className="kpi-dot" style={{ background: '#8b5cf6' }} /> ③ 2035年+规划
-                  </label>
-                </>
-              )}
-            </div>
-          )}
         </div>
       ) : (
         <div className="mode-dock">
           <div className="mode-dock-row">
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <div className="mode-group">
-                <span className="mode-group-label">三图时期</span>
-                <button
-                  className={`mode-btn ${mapMode === 'timeline_gba_now' ? 'active' : ''}`}
-                  onClick={() => onChangeMapMode('timeline_gba_now')}
-                >
-                  ① 大湾区现状
-                </button>
+                <span className="mode-group-label">二图时期</span>
                 <button
                   className={`mode-btn ${mapMode === 'timeline_gba_2026' ? 'active' : ''}`}
                   onClick={() => onChangeMapMode('timeline_gba_2026')}
                 >
-                  ② 2026年底
+                  ① 2026年底
                 </button>
                 <button
                   className={`mode-btn ${mapMode === 'timeline_gba_2035' ? 'active' : ''}`}
                   onClick={() => onChangeMapMode('timeline_gba_2035')}
                 >
-                  ③ 2035+规划
+                  ② 2035+规划
                 </button>
               </div>
 
@@ -1286,22 +1186,11 @@ export function VectorMapCanvas({
                   差异透视
                 </span>
                 <button
-                  className={`mode-btn ${mapMode === 'diff_now_to_2026' ? 'active-diff-2026' : ''}`}
-                  onClick={() => onChangeMapMode('diff_now_to_2026')}
-                >
-                  现状 → 2026年底
-                </button>
-                <button
                   className={`mode-btn ${mapMode === 'diff_2026_to_2035' ? 'active-diff-2035' : ''}`}
                   onClick={() => onChangeMapMode('diff_2026_to_2035')}
+                  title="只对比 2035 年新增（相对 2026 年底）"
                 >
-                  2026 → 2035规划
-                </button>
-                <button
-                  className={`mode-btn ${mapMode === 'diff_all_layered' ? 'active-layered' : ''}`}
-                  onClick={() => onChangeMapMode('diff_all_layered')}
-                >
-                  <Layers size={12} /> 三期全景叠层
+                  35年新增
                 </button>
               </div>
             </div>
@@ -1359,62 +1248,9 @@ export function VectorMapCanvas({
                   恢复显示全部线路
                 </button>
               </div>
-            ) : mapMode === 'diff_all_layered' ? (
-              <div className="layer-bar">
-                <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Eye size={13} /> 图层开关：
-                </span>
-                <label className="layer-toggle">
-                  <input
-                    type="checkbox"
-                    checked={filters.showCurrentLayer}
-                    onChange={(e) => onChangeFilters({ showCurrentLayer: e.target.checked })}
-                  />
-                  <span className="kpi-dot" style={{ background: '#10b981' }} />
-                  ① 大湾区现状
-                </label>
-                <label className="layer-toggle">
-                  <input
-                    type="checkbox"
-                    checked={filters.showNew2026Layer}
-                    onChange={(e) => onChangeFilters({ showNew2026Layer: e.target.checked })}
-                  />
-                  <span className="kpi-dot" style={{ background: '#f59e0b' }} />
-                  ② 2026年底待开通
-                </label>
-                <label className="layer-toggle">
-                  <input
-                    type="checkbox"
-                    checked={filters.showPlanned2035Layer}
-                    onChange={(e) => onChangeFilters({ showPlanned2035Layer: e.target.checked })}
-                  />
-                  <span className="kpi-dot" style={{ background: '#8b5cf6' }} />
-                  ③ 2035年+规划
-                </label>
-              </div>
             ) : (
               <div className="mode-banner-hint">
                 <span>{MODE_DESCRIPTIONS[mapMode]}</span>
-                {mapMode === 'diff_now_to_2026' && (
-                  <label
-                    className="layer-toggle"
-                    style={{
-                      marginLeft: 8,
-                      paddingLeft: 10,
-                      borderLeft: '1px solid var(--border-subtle)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={filters.onlyNew2026Diff}
-                      onChange={(e) =>
-                        onChangeFilters({ onlyNew2026Diff: e.target.checked })
-                      }
-                    />
-                    仅看 2026 年底待开通区段
-                  </label>
-                )}
               </div>
             )}
           </div>
@@ -1466,7 +1302,7 @@ export function VectorMapCanvas({
                 {hoveredStation.station.lat.toFixed(4)}°N, {hoveredStation.station.lng.toFixed(4)}°E
               </div>
               <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
-                点击查看该站接入线路与三期演进 →
+                点击查看该站接入线路与两期规划 →
               </div>
             </div>
           ) : hoveredSegment ? (
@@ -1650,18 +1486,7 @@ export function VectorMapCanvas({
                 </svg>
               </span>
               <span>
-                <strong>实线</strong> · 已开通运营（大湾区现状）
-              </span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-swatch">
-                <svg width="28" height="10">
-                  <line x1="0" y1="5" x2="28" y2="5" stroke="#f59e0b" strokeWidth="7" opacity="0.28" strokeLinecap="round" />
-                  <line x1="0" y1="5" x2="28" y2="5" stroke="#f59e0b" strokeWidth="4" strokeDasharray="8 4" strokeLinecap="round" />
-                </svg>
-              </span>
-              <span>
-                <strong>流光虚线</strong> · 2026年底待开通
+                <strong>实线</strong> · 2026年底大湾区线网
               </span>
             </div>
             <div className="legend-item">
@@ -1672,7 +1497,7 @@ export function VectorMapCanvas({
                 </svg>
               </span>
               <span>
-                <strong>规划虚线</strong> · 2035年+规划
+                <strong>规划虚线</strong> · 2035年+规划新增
               </span>
             </div>
             <div className="legend-item">

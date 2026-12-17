@@ -24,17 +24,13 @@ const INITIAL_FILTERS: FilterState = {
   cityFilter: 'all',
   systemFilter: 'all',
   changeFilter: 'all',
-  showCurrentLayer: true,
-  showNew2026Layer: true,
-  showPlanned2035Layer: true,
-  onlyNew2026Diff: false,
 };
 
 export function App() {
   const isMobile = useIsMobile(768);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [activeView, setActiveView] = useState<AppView>('vector');
-  const [mapMode, setMapMode] = useState<MapMode>('diff_all_layered');
+  const [mapMode, setMapMode] = useState<MapMode>('timeline_gba_2026');
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 768 : false
@@ -62,32 +58,6 @@ export function App() {
   }, [theme]);
 
   const stats = useMemo(() => computeNetworkStats(TRANSIT_LINES), []);
-
-  // 2026 年底尚未开通区段的联合范围：进入「现状 → 2026年底」差异视图时聚焦到这里
-  const pending2026Bounds = useMemo<[[number, number], [number, number]]>(() => {
-    let minLat = Infinity;
-    let maxLat = -Infinity;
-    let minLng = Infinity;
-    let maxLng = -Infinity;
-    for (const line of TRANSIT_LINES) {
-      for (const seg of line.segments) {
-        if (seg.phase !== 'new_2026') continue;
-        for (const sid of seg.stationIds) {
-          const st = STATION_MAP[sid];
-          if (!st) continue;
-          if (st.lat < minLat) minLat = st.lat;
-          if (st.lat > maxLat) maxLat = st.lat;
-          if (st.lng < minLng) minLng = st.lng;
-          if (st.lng > maxLng) maxLng = st.lng;
-        }
-      }
-    }
-    if (!Number.isFinite(minLat)) return REGION_PRESETS[0].bounds;
-    return [
-      [minLat - 0.022, minLng - 0.028],
-      [maxLat + 0.022, maxLng + 0.028],
-    ];
-  }, []);
 
   const filteredLines = useMemo(
     () => filterTransitLines(TRANSIT_LINES, filters),
@@ -126,13 +96,7 @@ export function App() {
   };
 
   const handleResetFilters = () => {
-    setFilters((prev) => ({
-      ...INITIAL_FILTERS,
-      showCurrentLayer: prev.showCurrentLayer,
-      showNew2026Layer: prev.showNew2026Layer,
-      showPlanned2035Layer: prev.showPlanned2035Layer,
-      onlyNew2026Diff: prev.onlyNew2026Diff,
-    }));
+    setFilters({ ...INITIAL_FILTERS });
   };
 
   const handleSelectRegion = (regionId: string) => {
@@ -149,19 +113,6 @@ export function App() {
 
   const handleChangeMapMode = (nextMode: MapMode) => {
     setMapMode(nextMode);
-    // 「大湾区现状」覆盖 12 城，切换时回到整个湾区全景
-    if (nextMode === 'timeline_gba_now') {
-      handleSelectRegion('all');
-    } else if (nextMode === 'diff_now_to_2026') {
-      // 2026 年底剩余待开通区段全部位于广州，进入差异视图时聚焦待开通区段范围
-      setActiveRegionId('');
-      cameraNonceRef.current += 1;
-      setCameraTarget({
-        type: 'bounds',
-        bounds: pending2026Bounds,
-        nonce: cameraNonceRef.current,
-      });
-    }
   };
 
   const zoomToLine = (line: TransitLine) => {
@@ -188,14 +139,8 @@ export function App() {
 
   const ensureLineVisibleInMode = (line: TransitLine) => {
     const phases = getLinePhases(line);
-    if (mapMode === 'timeline_gba_now' && !phases.has('current')) {
-      setMapMode(phases.has('planned_2035') ? 'diff_2026_to_2035' : 'timeline_gba_2026');
-    } else if (
-      (mapMode === 'timeline_gba_2026' || mapMode === 'diff_now_to_2026') &&
-      !phases.has('current') &&
-      !phases.has('new_2026')
-    ) {
-      setMapMode('diff_2026_to_2035');
+    if (mapMode === 'timeline_gba_2026' && !phases.has('gba_2026')) {
+      setMapMode('timeline_gba_2035');
     }
   };
 
@@ -236,8 +181,8 @@ export function App() {
       setIsolatedLineId(null);
       const st = STATION_MAP[stationId];
       if (st) {
-        if (mapMode === 'timeline_gba_now' && st.phase !== 'current') {
-          setMapMode(st.phase === 'planned_2035' ? 'timeline_gba_2035' : 'timeline_gba_2026');
+        if (mapMode === 'timeline_gba_2026' && st.phase === 'planned_2035') {
+          setMapMode('timeline_gba_2035');
         }
         if (autoZoom) zoomToStation(st);
       }
@@ -329,8 +274,6 @@ export function App() {
             hasActiveSearchOrFilter={hasActiveSearchOrFilter}
             mapMode={mapMode}
             onChangeMapMode={handleChangeMapMode}
-            filters={filters}
-            onChangeFilters={handleChangeFilters}
             selectedLineId={selectedLineId}
             selectedSegmentId={selectedSegmentId}
             isolatedLineId={isolatedLineId}

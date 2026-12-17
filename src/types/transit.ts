@@ -1,7 +1,6 @@
 export type Phase =
-  | 'current'          // ① 大湾区现状：截至 2026-12-17 已开通（12 城全部现网，含 2026 年内已开通段）
-  | 'new_2026'         // ② 2026 年底前计划开通、截至 2026-12-17 尚未开通（仅广州 12 号线中段、13 号线二期西段）
-  | 'planned_2035';    // ③ 2035 年+远期规划及在建中远期
+  | 'gba_2026'        // ① 2026 年底大湾区线网（含计划 2026-12-30 12:00 开通的广州 12 号线中段、13 号线二期西段）
+  | 'planned_2035';   // ② 2035 年+远期规划及在建中远期（相对 2026 年底的新增）
 
 export type CityId =
   | 'gz'
@@ -30,12 +29,9 @@ export type ChangeKind =
   | 'cross_city_link'; // 跨市互联互通走廊
 
 export type MapMode =
-  | 'timeline_gba_now'   // ① 大湾区现状（截至 2026-12-17 已开通）
-  | 'timeline_gba_2026'  // ② 2026年底大湾区运营图
-  | 'timeline_gba_2035'  // ③ 2035年+大湾区规划图
-  | 'diff_now_to_2026'   // 差异透视：大湾区现状 → 2026年底
-  | 'diff_2026_to_2035'  // 差异透视：2026年底 → 2035+规划新增
-  | 'diff_all_layered';  // 三期全景分层对照
+  | 'timeline_gba_2026'  // ① 2026 年底大湾区线网
+  | 'timeline_gba_2035'  // ② 2035 年+大湾区规划线网
+  | 'diff_2026_to_2035'; // 差异透视：只对比 2035 年新增（2026 年底 → 2035+）
 
 export type AppView = 'vector' | 'matrix' | 'original';
 
@@ -82,6 +78,8 @@ export interface TransitLine {
   color: string;
   speedKmh?: number;
   summary: string;
+  /** 线路详情与差异清单里的小补充说明（如：计划开通时间）。 */
+  openingNotice?: string;
   aliases?: string[];
   segments: LineSegment[];
 }
@@ -95,12 +93,8 @@ export interface RegionPreset {
 
 export interface FilterState {
   search: string;
-  phaseFilter: 'all' | 'current' | 'new_2026' | 'planned_2035' | 'evolving';
+  phaseFilter: 'all' | 'gba_2026' | 'planned_2035' | 'evolving';
   cityFilter: 'all' | 'cross' | CityId;
   systemFilter: 'all' | SystemType;
   changeFilter: 'all' | ChangeKind;
-  showCurrentLayer: boolean;
-  showNew2026Layer: boolean;
-  showPlanned2035Layer: boolean;
-  onlyNew2026Diff: boolean;
 }

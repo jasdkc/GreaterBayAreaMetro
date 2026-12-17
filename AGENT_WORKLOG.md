@@ -251,3 +251,50 @@
 - 验证：本清理提交触发 GitHub Actions Pages 部署成功（run 见 GitHub Actions 该提交记录）；`https://jasdkc.github.io/GreaterBayAreaMetro/game/` → 404 已下线；`https://jasdkc.github.io/GreaterBayAreaMetro/` → 200，轨交地图页面与 `index-BIEKl-UY.js` 等资源正常。
 
 ---
+
+## 2026-12-17 19:45 · Antigravity（接手 DSH 未提交改动） · 收敛为两期（2026 年底 / 2035+）+ 原图高清化 + 开通提示 + 直接 push
+
+### 用户要求
+
+1. **内容调整**：
+   - (a) 整体移除「广州现状 / 现状」维度，只保留「2026 年底」与「2035 年规划」两个维度；
+   - (b) 相关对比只对比「35 年新增」；
+   - (c) 「原图对比」去掉「广州」原图；
+   - (d) 「差异清单」只保留这两个维度的对比。
+2. **问题排查**：「原图对比」图片模糊未加载高清图，排查原因并解决。
+3. **补充说明**：在线路详情页与「差异清单」补充说明广州 12 号线中段、13 号线二期西段的计划开通时间。
+4. **提交要求**：完成后直接 `git push origin main`。
+
+### 做了什么 / 改动范围（含 DSH 已落盘的未提交改动）
+
+- **移除现状维度，收敛为两期**（`Phase = 'gba_2026' | 'planned_2035'`）：
+  - `src/types/transit.ts`：`Phase`、`MapMode`（`timeline_gba_2026 | timeline_gba_2035 | diff_2026_to_2035`）、`FilterState`、`TransitLine.openingNotice`。
+  - `src/data/stations.ts`（949 站：`gba_2026` 931 + `planned_2035` 18）、`src/data/lines.ts`（81 线 / 122 段：`gba_2026` 76 + `planned_2035` 46）、`src/data/geography.ts`。
+  - `src/utils/transitHelpers.ts`、`src/utils/railRouter.ts`、`src/App.tsx`：移除 `timeline_gba_now` / `diff_now_to_2026` / `diff_all_layered` / `pending2026Bounds` 及多余图层开关，默认进入 `timeline_gba_2026`。
+  - `src/components/VectorMapCanvas.tsx`、`src/components/TopBar.tsx`、`src/components/FilterSidebar.tsx`、`src/styles/theme.css`（`.evolution-strip` 改为 `repeat(2, 1fr)`）。
+  - **本轮接手补齐**：`index.html` 第 6 行 `<title>` 残留的 `(现状 / 2026 / 2035+)` 改为 `轨道上的大湾区 · 粤港澳大湾区轨交演进交互地图 (2026年底 / 2035+)`。
+- **差异清单 & 开通提示**：
+  - `src/components/DiffMatrixView.tsx`：仅保留「2035 年+规划新增清单（对比 2026 年底）· 46 项」，顶部展示来自 `line.openingNotice` 的 `📅 开通提示`。
+  - `src/components/DetailDrawer.tsx`：改为「两期对比（① 2026 年底 / ② 2035 年+）」，当线路存在 `openingNotice` 时展示琥珀色 `开通提示` 卡片。
+  - `src/data/lines.ts`（第 674、744 行）：为广州 12 号线、13 号线写入 `openingNotice`（计划于 **2026-12-30 12:00** 开通，截至 2026-12-17 尚未开通）。
+- **原图对比高清化**：
+  - **根因**：原 `public/maps/` 内图片仅 1024px 宽压缩缩略图，在 92% 视口 + 1.15× 缩放及高分屏下被拉伸发糊（非懒加载或路径错误）。
+  - **解决**：删除 `public/maps/map-gz-current.jpg`；保留/生成 3 档响应式 JPEG：`map-gba-2026.jpg`（8192×8054, 6.88 MB）、`-4096.jpg`（4096×4027, 2.30 MB）、`-2048.jpg`（2048×2013, 0.75 MB）；`map-gba-2035.jpg`（8192×8182, 7.79 MB）、`-4096.jpg`（4096×4091, 2.59 MB）、`-2048.jpg`（2048×2045, 0.83 MB）。
+  - `src/components/OriginalMapsCompare.tsx`：仅保留 `gba_2026` / `gba_2035`，使用 `<img srcSet sizes>`（桌面端 `(min-width: 769px) 6000px` 优先选 8192w，小屏按 `92vw` 选 2048/4096w）。
+- **文档**：`AGENTS.md`（同步两期快照与「以后都直接 push」授权）、`README.md`（更新两期说明与「原图对比高清化」章节）。
+
+### 验证方法与结果
+
+- `npm run build`（`tsc -b && vite build`）✅ 0 errors（`dist/assets/index-BgMaMEhQ.js` 631.99 kB, gzip 177.87 kB）。
+- `npm run lint`（`oxlint`）✅ 0 errors / 9 pre-existing warnings。
+- 数据相位计数核验 ✅：站点 `gba_2026` 931 / `planned_2035` 18（共 949）；区段 `gba_2026` 76 / `planned_2035` 46（共 122）。
+- `public/maps/*.jpg` 像素尺寸核验 ✅（8192 / 4096 / 2048 三档齐全，无 `map-gz-current.jpg`）。
+- 残留文案检索 ✅：UI 中无 `广州现状` / `大湾区现状` / `三期` / `三图` / `new_2026` 残留（`lines.ts` 仅余线路工程「三期」专有名词及 18 号线简介口语；`theme.css` 仍有未使用的 `.status-pill.new_2026` 样式）。
+- 浏览器交互复验：本轮 Hub 浏览器窗口不可用（`WINDOW_CLOSED_OR_RELOADED`），未执行在线交互截图；已以静态构建与产物核验兜底。
+
+### 是否同步到 GitHub / 遗留事项
+
+- 随本条留痕一并 `git commit` + `git push origin main`（含此前本地领先 `origin/main` 的 2 个 commit），触发 GitHub Actions Pages 部署。
+- 遗留：`src/styles/theme.css` 残留未使用的 `.status-pill.new_2026` 规则，以及 `src/data/lines.ts` 第 837 行 18 号线简介中「现状已通」措辞可后续顺手清理；如 2026-12-30 过后两条线正式开通，可移除 `openingNotice`。
+
+---

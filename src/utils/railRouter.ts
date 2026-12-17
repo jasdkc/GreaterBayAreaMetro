@@ -22,9 +22,8 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function phaseAllowedForEra(phase: Phase, era: 'now' | '2026' | '2035'): boolean {
-  if (era === 'now') return phase === 'current';
-  if (era === '2026') return phase !== 'planned_2035';
+function phaseAllowedForEra(phase: Phase, era: '2026' | '2035'): boolean {
+  if (era === '2026') return phase === 'gba_2026';
   return true;
 }
 
@@ -37,13 +36,13 @@ interface Edge {
 
 /**
  * Estimates rail transit time between any two GBA stations under a specific era
- * ('now' | '2026' | '2035') using Dijkstra over our 949-station graph with
+ * ('2026' = 2026 年底线网; '2035' = 含 2035+ 规划) using Dijkstra over our 949-station graph with
  * realistic cruising speed (0.62 * design speed), 0.7 min dwell per stop, and 5 min transfer penalty.
  */
 export function estimateRailCommute(
   originStationId: string,
   destStationId: string,
-  era: 'now' | '2026' | '2035'
+  era: '2026' | '2035'
 ): RailCommuteEstimate {
   if (originStationId === destStationId) {
     return {

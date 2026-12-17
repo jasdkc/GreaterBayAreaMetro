@@ -7,8 +7,9 @@ interface TopBarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   stats: {
+    gba2026Lines: number;
+    gba2026Segments: number;
     total2035Lines: number;
-    new2026Segments: number;
     planned2035Segments: number;
     stationCount: number;
   };
@@ -30,7 +31,7 @@ export function TopBar({
           </div>
           <div className="brand-text">
             <span className="brand-title">轨道上的大湾区 · 轨交演进地图</span>
-            <span className="brand-sub">大湾区现状 ↔ 2026年底 ↔ 2035+规划</span>
+            <span className="brand-sub">2026年底 ↔ 2035年+规划</span>
           </div>
         </div>
 
@@ -59,15 +60,14 @@ export function TopBar({
         </nav>
 
         <div className="topbar-actions">
-          <div className="kpi-pill" title="已收录大湾区12城全量轨交线路、全部换乘与非换乘站点及分期演变区段（现状核实截至 2026-12-17）">
+          <div className="kpi-pill" title="已收录大湾区12城全量轨交线路、全部换乘与非换乘站点及 2026 年底 / 2035+ 两期规划（数据核实截至 2026-12-17）">
             <span className="kpi-dot" style={{ background: '#10b981' }} />
-            <span>{stats.total2035Lines} 条线 · {stats.stationCount} 站</span>
-            <span style={{ opacity: 0.4 }}>|</span>
-            <span className="kpi-dot" style={{ background: '#f59e0b' }} />
-            <span>2026年底待开 {stats.new2026Segments} 段</span>
+            <span>2026年底 {stats.gba2026Lines} 线 {stats.gba2026Segments} 段</span>
             <span style={{ opacity: 0.4 }}>|</span>
             <span className="kpi-dot" style={{ background: '#8b5cf6' }} />
-            <span>2035规划 {stats.planned2035Segments} 段</span>
+            <span>2035新增 {stats.planned2035Segments} 段</span>
+            <span style={{ opacity: 0.4 }}>|</span>
+            <span>总规模 {stats.total2035Lines} 线 · {stats.stationCount} 站</span>
           </div>
 
           <button

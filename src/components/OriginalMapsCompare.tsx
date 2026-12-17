@@ -9,31 +9,36 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-type MapAssetKey = 'gz_now' | 'gba_2026' | 'gba_2035';
+// 原图对比只保留两个维度：2026 年底大湾区 与 2035 年+规划（原「广州现状」图已移除）
+type MapAssetKey = 'gba_2026' | 'gba_2035';
 type CompareLayout = 'swipe' | 'blend' | 'side_by_side';
 
 const BASE_URL = import.meta.env.BASE_URL;
+// 桌面端按 6000px 的显示宽度提示来选择 8192w 版本（保证放大后仍清晰）；小屏按 92vw 自动选择 2048/4096/8192w
+const RESPONSIVE_SIZES = '(min-width: 769px) 6000px, 92vw';
 
 const MAP_ASSETS: Record<
   MapAssetKey,
-  { title: string; badge: string; src: string; color: string }
+  { title: string; badge: string; src: string; srcSet: string; color: string }
 > = {
-  gz_now: {
-    title: '① 广州地铁现网示意图',
-    badge: '① 现状（广州）',
-    src: `${BASE_URL}maps/map-gz-current.jpg`,
-    color: '#10b981',
-  },
   gba_2026: {
-    title: '② 粤港澳大湾区线网示意图 (2026.12.31)',
-    badge: '② 2026年底大湾区',
+    title: '① 粤港澳大湾区线网示意图 (2026.12.31)',
+    badge: '① 2026年底大湾区',
     src: `${BASE_URL}maps/map-gba-2026.jpg`,
+    srcSet:
+      `${BASE_URL}maps/map-gba-2026-2048.jpg 2048w, ` +
+      `${BASE_URL}maps/map-gba-2026-4096.jpg 4096w, ` +
+      `${BASE_URL}maps/map-gba-2026.jpg 8192w`,
     color: '#f59e0b',
   },
   gba_2035: {
-    title: '③ 粤港澳大湾区地铁线网示意图 (2035年+)',
-    badge: '③ 2035+远期规划',
+    title: '② 粤港澳大湾区规划线网示意图 (2035年+)',
+    badge: '② 2035+规划',
     src: `${BASE_URL}maps/map-gba-2035.jpg`,
+    srcSet:
+      `${BASE_URL}maps/map-gba-2035-2048.jpg 2048w, ` +
+      `${BASE_URL}maps/map-gba-2035-4096.jpg 4096w, ` +
+      `${BASE_URL}maps/map-gba-2035.jpg 8192w`,
     color: '#8b5cf6',
   },
 };
@@ -47,24 +52,12 @@ export function OriginalMapsCompare() {
   const [zoom, setZoom] = useState(1.15);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const [alignGzMode, setAlignGzMode] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{ x: number; y: number; pan: { x: number; y: number } } | null>(null);
   const draggingDividerRef = useRef(false);
 
-  const applyPreset = (a: MapAssetKey, b: MapAssetKey, focusGz: boolean) => {
-    setLeftKey(a);
-    setRightKey(b);
-    setAlignGzMode(focusGz);
-    if (focusGz) {
-      setZoom(1.45);
-      setPan({ x: 0, y: 0 });
-    } else {
-      setZoom(1.1);
-      setPan({ x: 0, y: 0 });
-    }
-  };
+  const imgTransform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
@@ -98,47 +91,28 @@ export function OriginalMapsCompare() {
     draggingDividerRef.current = false;
   };
 
-  // Optional auto-calibration transform when aligning Map 1 (GZ only) with Map 2/3 (Full GBA where GZ is top-left!)
-  const getImgTransform = (key: MapAssetKey) => {
-    if (alignGzMode && key !== 'gz_now') {
-      // Shift & scale GBA map so Guangzhou core aligns closely with Map 1's center!
-      const extraScale = key === 'gba_2026' ? 2.02 : 2.1;
-      const shiftX = key === 'gba_2026' ? 245 : 262;
-      const shiftY = key === 'gba_2026' ? 242 : 258;
-      return `translate(${pan.x + shiftX * zoom}px, ${pan.y + shiftY * zoom}px) scale(${zoom * extraScale})`;
-    }
-    return `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
-  };
-
   const leftAsset = MAP_ASSETS[leftKey];
   const rightAsset = MAP_ASSETS[rightKey];
 
   return (
     <div className="original-page">
       <div className="original-toolbar">
-        {/* Quick Presets */}
+        {/* Only the two-map comparison remains */}
         <div className="original-presets-row">
           <span className="original-presets-label">
             <Sparkles size={13} style={{ marginRight: 4, verticalAlign: '-2px' }} />
-            推荐对照组合：
+            对照组合：
           </span>
           <button
-            className={`chip ${leftKey === 'gba_2026' && rightKey === 'gba_2035' ? 'active-purple' : ''}`}
-            onClick={() => applyPreset('gba_2026', 'gba_2035', false)}
+            className="chip active-purple"
+            onClick={() => {
+              setLeftKey('gba_2026');
+              setRightKey('gba_2035');
+              setZoom(1.15);
+              setPan({ x: 0, y: 0 });
+            }}
           >
             2026年底 ↔ 2035+大湾区（同框精准对比）
-          </button>
-          <button
-            className={`chip ${leftKey === 'gz_now' && rightKey === 'gba_2026' ? 'active-amber' : ''}`}
-            onClick={() => applyPreset('gz_now', 'gba_2026', true)}
-          >
-            广州现状 ↔ 2026年底（对齐广州区）
-          </button>
-          <button
-            className={`chip ${leftKey === 'gz_now' && rightKey === 'gba_2035' ? 'active' : ''}`}
-            onClick={() => applyPreset('gz_now', 'gba_2035', true)}
-          >
-            广州现状 ↔ 2035+规划（对齐广州区）
           </button>
         </div>
 
@@ -217,17 +191,6 @@ export function OriginalMapsCompare() {
               />
             </label>
           )}
-
-          {(leftKey === 'gz_now' || rightKey === 'gz_now') && (
-            <label className="layer-toggle" style={{ fontSize: 12 }}>
-              <input
-                type="checkbox"
-                checked={alignGzMode}
-                onChange={(e) => setAlignGzMode(e.target.checked)}
-              />
-              自动放大对齐广州核心区
-            </label>
-          )}
         </div>
       </div>
 
@@ -244,7 +207,7 @@ export function OriginalMapsCompare() {
             {[
               { key: leftKey, asset: leftAsset },
               { key: rightKey, asset: rightAsset },
-            ].map(({ key, asset }, idx) => (
+            ].map(({ asset }, idx) => (
               <div key={idx} className="side-pane">
                 <div className="compare-corner-tag left" style={{ borderLeft: `4px solid ${asset.color}` }}>
                   {asset.title}
@@ -261,12 +224,15 @@ export function OriginalMapsCompare() {
                 >
                   <img
                     src={asset.src}
+                    srcSet={asset.srcSet}
+                    sizes={RESPONSIVE_SIZES}
                     alt={asset.title}
                     draggable={false}
+                    decoding="async"
                     style={{
                       maxWidth: '92%',
                       maxHeight: '92%',
-                      transform: getImgTransform(key),
+                      transform: imgTransform,
                       transition: dragging ? 'none' : 'transform 0.08s ease-out',
                       boxShadow: 'var(--shadow-lg)',
                       borderRadius: 6,
@@ -307,12 +273,15 @@ export function OriginalMapsCompare() {
             >
               <img
                 src={leftAsset.src}
+                srcSet={leftAsset.srcSet}
+                sizes={RESPONSIVE_SIZES}
                 alt={leftAsset.title}
                 draggable={false}
+                decoding="async"
                 style={{
                   maxWidth: '92%',
                   maxHeight: '92%',
-                  transform: getImgTransform(leftKey),
+                  transform: imgTransform,
                   transition: dragging ? 'none' : 'transform 0.08s ease-out',
                   borderRadius: 6,
                   boxShadow: 'var(--shadow-lg)',
@@ -336,12 +305,15 @@ export function OriginalMapsCompare() {
             >
               <img
                 src={rightAsset.src}
+                srcSet={rightAsset.srcSet}
+                sizes={RESPONSIVE_SIZES}
                 alt={rightAsset.title}
                 draggable={false}
+                decoding="async"
                 style={{
                   maxWidth: '92%',
                   maxHeight: '92%',
-                  transform: getImgTransform(rightKey),
+                  transform: imgTransform,
                   transition: dragging ? 'none' : 'transform 0.08s ease-out',
                   borderRadius: 6,
                 }}
@@ -400,7 +372,7 @@ export function OriginalMapsCompare() {
               ? '滑动上方透明度滑块，看2035+新线在2026原图上渐显！'
               : '左右双图缩放与平移完全同步，方便精细核对两张图纸。'}
           <div style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border-subtle)', fontSize: 10.5 }}>
-            注：原图①沿用《广州地铁现网示意图》原始资料；交互矢量图的「① 大湾区现状」已按 2026-12-17 的已开通范围升级为 12 城线网。
+            原图为 8192px 高清版，按屏幕自动选择 2048 / 4096 / 8192px 版本加载。
           </div>
         </div>
       </div>

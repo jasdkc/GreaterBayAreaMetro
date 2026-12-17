@@ -36,29 +36,21 @@ export const PHASE_META: Record<
     description: string;
   }
 > = {
-  current: {
-    label: '已开通运营（大湾区现状）',
-    shortLabel: '已开通',
+  gba_2026: {
+    label: '2026 年底大湾区线网',
+    shortLabel: '2026年底',
     color: '#10B981',
     bgLight: '#ECFDF5',
     bgDark: 'rgba(16, 185, 129, 0.16)',
-    description: '① 大湾区现状：截至 2026-12-17 已开通运营的 12 城轨交网络（含 2026 年内已开通的深圳13号线北延、穗深城际新白广段、佛山3号线中段、广清城际南延、东莞1号线等）',
-  },
-  new_2026: {
-    label: '2026 年底计划开通（截至 2026-12-17 尚未开通）',
-    shortLabel: '年底待开',
-    color: '#F59E0B',
-    bgLight: '#FFFBEB',
-    bgDark: 'rgba(245, 158, 11, 0.2)',
-    description: '② 2026 年底前计划开通的剩余区段：广州地铁 12 号线中段、13 号线二期西段，计划 2026-12-30 12:00 开通',
+    description: '① 2026 年底大湾区线网：12 城 58 条线 / 76 段，含计划 2026-12-30 12:00 开通的广州地铁 12 号线中段、13 号线二期西段',
   },
   planned_2035: {
-    label: '2035 年+远期规划 / 在建',
+    label: '2035 年+规划新增',
     shortLabel: '2035规划',
     color: '#8B5CF6',
     bgLight: '#F5F3FF',
     bgDark: 'rgba(139, 92, 246, 0.2)',
-    description: '③ 2035 年+新增规划新线、延伸段及跨城通道',
+    description: '② 2035 年+规划新增：相对 2026 年底线网新增的 46 段规划新线、延伸段及跨城通道',
   },
 };
 

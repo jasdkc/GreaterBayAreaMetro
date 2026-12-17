@@ -1,7 +1,7 @@
 import type { TransitLine } from '../types/transit';
 
 // Complete GBA Transit Lines (81 lines with full station-by-station routing)
-// Phases: current = 大湾区现状（截至 2026-12-17，已开通全部 12 城线网）; new_2026 = 2026-12-30 计划开通、尚未开通; planned_2035 = 2035+ 规划
+// Two snapshots only: gba_2026 = 2026 年底大湾区线网（含计划 2026-12-30 12:00 开通的广州 12 号线中段、13 号线二期西段）; planned_2035 = 2035 年+规划新增
 export const TRANSIT_LINES: TransitLine[] = [
   {
     "id": "gz-1",
@@ -20,7 +20,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-1-main",
         "label": "全线（西塱 — 农讲所 — 体育西路 — 广州东站，16站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -61,7 +61,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-2-main",
         "label": "全线（广州南站 — 公园前 — 嘉禾望岗，24站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -110,7 +110,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-3-main",
         "label": "主线与北延/东延（机场北T2 — 珠江新城 — 番禺广场 — 海傍，29站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -148,7 +148,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-3-branch",
         "label": "天河客运站支线（体育西路 — 岗顶 — 华师 — 天河客运站，6站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -179,7 +179,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-4-main",
         "label": "全线（黄村 — 大学城 — 庆盛 — 南沙客运港，23站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -227,7 +227,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-5-main",
         "label": "全线（滘口 — 淘金 — 珠江新城 — 鱼珠 — 黄埔新港，30站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -282,7 +282,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-6-main",
         "label": "全线（香雪 — 天河客运站 — 北京路 — 浔峰岗，32站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -340,7 +340,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-7-main",
         "label": "全线（燕山 — 大学城南 — 广州南站 — 美的大道，27站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -392,7 +392,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-8-main",
         "label": "现网段（滘心 — 彩虹桥 — 昌岗 — 琶洲 — 万胜围，28站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -469,7 +469,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-9-main",
         "label": "全线（高增 — 广州北站 — 飞鹅岭，11站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -505,7 +505,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-10-main",
         "label": "首通段（西塱 — 东晓南 — 东湖 — 五羊邨 — 杨箕东，12站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（2025.06）",
         "stationIds": [
@@ -562,7 +562,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-11-loop",
         "label": "全环（30站闭合大环线）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "isLoop": true,
@@ -618,7 +618,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-12-west",
         "label": "西段（浔峰岗 — 广州白云站 — 广州体育馆，9站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（2025.06）",
         "stationIds": [
@@ -636,7 +636,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-12-mid",
         "label": "中段贯通（广州体育馆 — 景泰 — 柯子岭 — 中医药大学 — 麓湖 — 建设六马路 — 烈士陵园 — 东湖 — 二沙岛）",
-        "phase": "new_2026",
+        "phase": "gba_2026",
         "changeKind": "extension",
         "expectedYear": "2026.12.30",
         "stationIds": [
@@ -650,12 +650,12 @@ export const TRANSIT_LINES: TransitLine[] = [
           "gz-134",
           "gz-229"
         ],
-        "note": "★ ①大湾区现状→②2026年底核心差异：计划 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）。打通越秀老城与二沙岛，12号线东西两段正式合龙。"
+        "note": "★ 计划 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）。打通越秀老城与二沙岛，12号线东西两段正式合龙。"
       },
       {
         "id": "gz-12-east",
         "label": "东段（二沙岛 — 赤岗 — 官洲 — 大学城南，9站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（2025.06）",
         "stationIds": [
@@ -670,7 +670,8 @@ export const TRANSIT_LINES: TransitLine[] = [
           "gz-77"
         ]
       }
-    ]
+    ],
+    "openingNotice": "广州地铁 12 号线中段计划于 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）。"
   },
   {
     "id": "gz-13",
@@ -689,7 +690,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-13-west",
         "label": "二期西段（朝阳 — 槎头 — 西洲 — 罗冲围 — 西场 — 彩虹桥 — 纪念堂 — 建设六马路 — 冼村 — 天河公园）",
-        "phase": "new_2026",
+        "phase": "gba_2026",
         "changeKind": "extension",
         "expectedYear": "2026.12.30",
         "stationIds": [
@@ -713,12 +714,12 @@ export const TRANSIT_LINES: TransitLine[] = [
           "gz-13-machang",
           "gz-207"
         ],
-        "note": "★ ①大湾区现状→②2026年底核心差异：计划 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）。横贯白云西、越秀与珠江新城北翼，强力分流5号线。"
+        "note": "★ 计划 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）。横贯白云西、越秀与珠江新城北翼，强力分流5号线。"
       },
       {
         "id": "gz-13-east",
         "label": "一期及二期东段（天河公园 — 鱼珠 — 新塘 — 新沙，15站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -739,7 +740,8 @@ export const TRANSIT_LINES: TransitLine[] = [
           "gz-242"
         ]
       }
-    ]
+    ],
+    "openingNotice": "广州地铁 13 号线二期西段计划于 2026-12-30 12:00 开通（截至 2026-12-17 尚未开通）。"
   },
   {
     "id": "gz-14",
@@ -758,7 +760,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-14-main",
         "label": "主线与二期北段（乐嘉路 — 嘉禾望岗 — 新和 — 从化东风，20站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -787,7 +789,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-14-branch",
         "label": "知识城支线（新和 — 知识城 — 镇龙，10站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -868,7 +870,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-18-main",
         "label": "首通段（冼村 — 磨碟沙 — 龙潭 — 南村万博 — 番禺广场 — 万顷沙，8站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -927,7 +929,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-21-main",
         "label": "全线（天河公园 — 镇龙 — 增城广场，20站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -995,7 +997,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-22-main",
         "label": "现网全线（芳村 — 西塱 — 陈头岗 — 广州南站 — 番禺广场，8站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（2025.12全通）",
         "stationIds": [
@@ -1176,7 +1178,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "gz-apm-main",
         "label": "全线（广州塔 — 海心沙 — 花城大道 — 林和西，9站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1211,7 +1213,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "fs-gf-main",
         "label": "全线（沥滘 — 沙园 — 西塱 — 祖庙 — 新城东，25站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1273,7 +1275,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "fs-2-main",
         "label": "一期现网（南庄 — 魁奇路 — 林岳西 — 广州南站，17站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1315,7 +1317,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "fs-3-south",
         "label": "南段（顺德学院站 — 大良 — 东平 — 桂城 — 中山公园，26站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1350,7 +1352,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "fs-3-mid",
         "label": "中段贯通（中山公园 — 敦厚 — 佛山站 — 联和）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "extension",
         "expectedYear": "已开通（2026.06.18）",
         "stationIds": [
@@ -1364,7 +1366,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "fs-3-north",
         "label": "北段（联和 — 佛山西站 — 狮山 — 佛山大学，9站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1398,7 +1400,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "fs-tram1-main",
         "label": "全线（礌岗 — 三山新城 — 林岳东，15站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1512,7 +1514,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-zq-main",
         "label": "现网贯通段（肇庆站 — 鼎湖东 — 三水北 — 佛山西站 — 广州南站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1548,7 +1550,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-hz-main",
         "label": "全线贯通（广州南站 — 海傍 — 东莞西站 — 松山湖 — 常平 — 沥林北 — 陈江南 — 西湖东 — 小金口）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1583,7 +1585,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-qy-main",
         "label": "现网段（飞霞 — 清城 — 银盏 — 广州北站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1596,7 +1598,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-qy-south",
         "label": "南延段（广州北站 — 江府 — 广州白云站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "extension",
         "expectedYear": "已开通（2026.01.28）",
         "stationIds": [
@@ -1625,7 +1627,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-qy-maglev-main",
         "label": "首期（银盏 — 清远长隆）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1652,7 +1654,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-eastloop-main",
         "label": "已通段（广州北站 — 机场北T2 — 竹料 — 科韵路 — 琶洲 — 广州南站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（2025.09）",
         "stationIds": [
@@ -1720,7 +1722,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-ss-xbg",
         "label": "新白广贯通段（竹料 — 知识城 — 镇龙 — 新塘）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "cross_city_link",
         "expectedYear": "已开通（2026.07.31）",
         "stationIds": [
@@ -1734,7 +1736,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-ss-main",
         "label": "既有段（新塘 — 东莞西站 — 虎门火车站 — 会展城 — 深圳机场）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1781,7 +1783,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-zh-main",
         "label": "主线（广州南站 — 顺德学院站 — 容桂 — 小榄 — 中山北 — 珠海北 — 珠海站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1797,7 +1799,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gz-zh-jm",
         "label": "江门支线（小榄 — 江门东 — 江门站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1825,7 +1827,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-zhuji-main",
         "label": "全线（珠海站 — 横琴 — 珠海机场）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -1973,7 +1975,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "ic-gsh-main",
         "label": "全线（广州南站 — 庆盛 — 虎门火车站 — 光明城 — 深圳北站 — 福田 — 香港西九龙）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2005,7 +2007,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-1-main",
         "label": "全线（罗湖 — 老街 — 车公庙 — 前海湾 — 机场东，30站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2060,7 +2062,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-2-8-main",
         "label": "贯通全线（赤湾 — 后海 — 福田 — 盐田 — 溪涌，43站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（含2025.12溪涌段）",
         "stationIds": [
@@ -2128,7 +2130,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-3-main",
         "label": "全线（福保 — 福田 — 布吉 — 大运 — 坪地六联，38站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2191,7 +2193,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-4-main",
         "label": "全线（福田口岸 — 深圳北站 — 观澜 — 牛湖，23站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2239,7 +2241,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-5-main",
         "label": "全线（赤湾 — 前海湾 — 西丽 — 深圳北 — 大剧院，37站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（含2025.12西延段）",
         "stationIds": [
@@ -2301,7 +2303,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-6-main",
         "label": "主线（松岗 — 光明 — 深圳北 — 科学馆，27站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2337,7 +2339,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-6-branch",
         "label": "支线（光明城 — 光明 — 深理工，7站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2369,7 +2371,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-7-main",
         "label": "全线（深大丽湖 — 西丽 — 车公庙 — 皇岗口岸 — 太安，29站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2423,7 +2425,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-9-main",
         "label": "全线（前湾 — 红树湾南 — 车公庙 — 文锦，32站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2481,7 +2483,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-10-main",
         "label": "现网段（双拥街 — 平湖 — 五和 — 岗厦北 — 福田口岸，24站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2542,7 +2544,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-11-main",
         "label": "全线（碧头 — 深圳机场 — 前海湾 — 岗厦北 — 红岭南，22站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（含2025.12二期）",
         "stationIds": [
@@ -2589,7 +2591,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-12-main",
         "label": "全线（松岗 — 会展城 — 宝安中心 — 左炮台东，39站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2653,7 +2655,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-13-south",
         "label": "一期（深圳湾口岸 — 后海 — 高新中 — 留仙洞 — 上屋，15站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2677,7 +2679,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-13-north",
         "label": "二期北延段（上屋 — 光明城 — 凤凰城 — 公明广场 — 李松蓢，12站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "extension",
         "expectedYear": "已开通（2026.06.28）",
         "stationIds": [
@@ -2716,7 +2718,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-14-main",
         "label": "现网段（岗厦北 — 布吉 — 大运 — 沙田，18站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2801,7 +2803,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-16-main",
         "label": "全线（园山西坑 — 大运 — 双龙 — 坪山 — 田心，32站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -2944,7 +2946,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-20-p1",
         "label": "一期现网（机场北 — 国展 — 会展城，5站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3117,7 +3119,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "sz-yunba-main",
         "label": "全线（比亚迪北 — 坪山高铁站，11站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3167,7 +3169,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "dg-1-p1",
         "label": "一期全线（东莞西站 — 市民中心 — 松山湖 — 梅塘，25站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "new_line",
         "expectedYear": "已开通（2025.11.28）",
         "stationIds": [
@@ -3231,7 +3233,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "dg-2-main",
         "label": "一二期现网（东莞火车站 — 鸿福路 — 虎门火车站，15站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3312,7 +3314,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-ear-main",
         "label": "主线（金钟 — 红磡 — 九龙塘 — 沙田 — 上水 — 罗湖，14站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3335,7 +3337,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-ear-lmc",
         "label": "落马洲支线（上水 — 古洞 — 落马洲）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（古洞2027）",
         "stationIds": [
@@ -3363,7 +3365,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-tml-main",
         "label": "全线（屯门 — 锦上路 — 美孚 — 红磡 — 启德 — 乌溪沙，27站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（屯门南/洪水桥2030）",
         "stationIds": [
@@ -3415,7 +3417,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-isl-main",
         "label": "全线（坚尼地城 — 中环 — 金钟 — 铜锣湾 — 柴湾，17站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3457,7 +3459,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-twl-main",
         "label": "全线（荃湾 — 美孚 — 旺角 — 尖沙咀 — 中环，16站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3498,7 +3500,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-ktl-main",
         "label": "全线（黄埔 — 旺角 — 九龙塘 — 观塘 — 调景岭，17站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3540,7 +3542,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-tkl-main",
         "label": "主线（北角 — 调景岭 — 将军澳 — 宝琳，7站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3556,7 +3558,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-tkl-branch",
         "label": "康城支线（将军澳 — 康城）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3583,7 +3585,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-tcl-main",
         "label": "东涌线（东涌 — 欣澳 — 青衣 — 南昌 — 九龙 — 香港，8站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通（延线2029）",
         "stationIds": [
@@ -3600,7 +3602,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-ael-main",
         "label": "机场快线（香港 — 九龙 — 青衣 — 香港机场 — 博览馆，5站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3614,7 +3616,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-dis-main",
         "label": "迪士尼线（欣澳 — 迪士尼）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3641,7 +3643,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "hk-sil-east",
         "label": "东段现网（金钟 — 海洋公园 — 黄竹坑 — 海怡半岛，5站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3781,7 +3783,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "mo-taipa-main",
         "label": "氹仔线（氹仔码头 — 机场 — 莲花 — 排角 — 妈阁，13站）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3803,7 +3805,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "mo-hengqin",
         "label": "横琴线（莲花 — 横琴）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "cross_city_link",
         "expectedYear": "已开通",
         "stationIds": [
@@ -3814,7 +3816,7 @@ export const TRANSIT_LINES: TransitLine[] = [
       {
         "id": "mo-spv",
         "label": "石排湾线（协和医院 — 石排湾）",
-        "phase": "current",
+        "phase": "gba_2026",
         "changeKind": "existing",
         "expectedYear": "已开通",
         "stationIds": [

@@ -19,29 +19,17 @@ export interface IndexedSegment {
  */
 export function isPhaseVisibleInMode(
   phase: Phase,
-  mode: MapMode,
-  filters: FilterState
+  mode: MapMode
 ): boolean {
-  if (mode === 'timeline_gba_now') {
-    return phase === 'current';
-  }
   if (mode === 'timeline_gba_2026') {
-    return phase === 'current' || phase === 'new_2026';
+    return phase === 'gba_2026';
   }
   if (mode === 'timeline_gba_2035') {
-    return true;
-  }
-  if (mode === 'diff_now_to_2026') {
-    if (phase === 'planned_2035') return false;
-    if (filters.onlyNew2026Diff) return phase === 'new_2026';
     return true;
   }
   if (mode === 'diff_2026_to_2035') {
     return true;
   }
-  if (phase === 'current') return filters.showCurrentLayer;
-  if (phase === 'new_2026') return filters.showNew2026Layer;
-  if (phase === 'planned_2035') return filters.showPlanned2035Layer;
   return true;
 }
 
@@ -53,22 +41,13 @@ export function getSegmentEmphasis(
   mode: MapMode
 ): 'spotlight' | 'secondary' | 'normal' | 'muted' {
   switch (mode) {
-    case 'timeline_gba_now':
-      return 'normal';
     case 'timeline_gba_2026':
-      return phase === 'new_2026' ? 'spotlight' : 'normal';
+      return 'normal';
     case 'timeline_gba_2035':
-      return phase === 'planned_2035' ? 'secondary' : phase === 'new_2026' ? 'spotlight' : 'normal';
-    case 'diff_now_to_2026':
-      if (phase === 'new_2026') return 'spotlight';
-      return 'muted';
+      return phase === 'planned_2035' ? 'secondary' : 'normal';
     case 'diff_2026_to_2035':
       if (phase === 'planned_2035') return 'spotlight';
       return 'muted';
-    case 'diff_all_layered':
-      if (phase === 'new_2026') return 'spotlight';
-      if (phase === 'planned_2035') return 'secondary';
-      return 'normal';
   }
 }
 
@@ -78,32 +57,21 @@ export function getLinePhases(line: TransitLine): Set<Phase> {
 
 export function getLineStatusSummary(line: TransitLine): {
   tag: string;
-  tone: 'current' | 'new_2026' | 'planned_2035' | 'evolving';
-  hasCurrent: boolean;
-  hasNew2026: boolean;
+  tone: 'current' | 'planned_2035' | 'evolving';
+  hasGba2026: boolean;
   hasPlanned2035: boolean;
 } {
   const phases = getLinePhases(line);
-  const hasCurrent = phases.has('current');
-  const hasNew2026 = phases.has('new_2026');
+  const hasGba2026 = phases.has('gba_2026');
   const hasPlanned2035 = phases.has('planned_2035');
 
-  if (hasNew2026 && hasPlanned2035) {
-    return { tag: '2026年底贯通 · 2035延伸', tone: 'evolving', hasCurrent, hasNew2026, hasPlanned2035 };
-  }
-  if (hasCurrent && hasNew2026) {
-    return { tag: '2026年底贯通', tone: 'new_2026', hasCurrent, hasNew2026, hasPlanned2035 };
-  }
-  if (hasCurrent && hasPlanned2035) {
-    return { tag: '已开通 → 2035延伸', tone: 'evolving', hasCurrent, hasNew2026, hasPlanned2035 };
-  }
-  if (hasNew2026) {
-    return { tag: '2026年底新开', tone: 'new_2026', hasCurrent, hasNew2026, hasPlanned2035 };
+  if (hasGba2026 && hasPlanned2035) {
+    return { tag: '2026年底成网 · 2035延伸', tone: 'evolving', hasGba2026, hasPlanned2035 };
   }
   if (hasPlanned2035) {
-    return { tag: '2035+规划新线', tone: 'planned_2035', hasCurrent, hasNew2026, hasPlanned2035 };
+    return { tag: '2035+规划新线', tone: 'planned_2035', hasGba2026, hasPlanned2035 };
   }
-  return { tag: '已开通运营', tone: 'current', hasCurrent, hasNew2026, hasPlanned2035 };
+  return { tag: '2026年底成网', tone: 'current', hasGba2026, hasPlanned2035 };
 }
 
 export function filterTransitLines(lines: TransitLine[], filters: FilterState): TransitLine[] {
@@ -112,10 +80,9 @@ export function filterTransitLines(lines: TransitLine[], filters: FilterState): 
   return lines.filter((line) => {
     if (filters.phaseFilter !== 'all') {
       const st = getLineStatusSummary(line);
-      if (filters.phaseFilter === 'current' && !st.hasCurrent) return false;
-      if (filters.phaseFilter === 'new_2026' && !st.hasNew2026) return false;
+      if (filters.phaseFilter === 'gba_2026' && !st.hasGba2026) return false;
       if (filters.phaseFilter === 'planned_2035' && !st.hasPlanned2035) return false;
-      if (filters.phaseFilter === 'evolving' && !(st.hasCurrent && (st.hasNew2026 || st.hasPlanned2035))) {
+      if (filters.phaseFilter === 'evolving' && !(st.hasGba2026 && st.hasPlanned2035)) {
         return false;
       }
     }
@@ -167,9 +134,8 @@ export function getStationConnections(stationId: string): Array<{
   earliestPhase: Phase;
 }> {
   const phaseOrder: Record<Phase, number> = {
-    current: 0,
-    new_2026: 1,
-    planned_2035: 2,
+    gba_2026: 0,
+    planned_2035: 1,
   };
 
   const results: Array<{ line: TransitLine; segments: LineSegment[]; earliestPhase: Phase }> = [];
@@ -475,17 +441,16 @@ export function buildProjectedSegmentPaths(
 }
 
 export function computeNetworkStats(lines: TransitLine[]) {
-  let currentLines = 0;
-  let currentSegments = 0;
+  let gba2026Lines = 0;
+  let gba2026Segments = 0;
   const total2035Lines = lines.length;
-  let new2026Segments = 0;
   let planned2035Segments = 0;
   let crossCityLines = 0;
   let crossCity2035New = 0;
 
   for (const line of lines) {
     const phases = getLinePhases(line);
-    if (phases.has('current')) currentLines++;
+    if (phases.has('gba_2026')) gba2026Lines++;
     if (line.cities.length >= 2) {
       crossCityLines++;
       if (line.segments.some((s) => s.phase === 'planned_2035' && s.changeKind === 'cross_city_link')) {
@@ -493,17 +458,15 @@ export function computeNetworkStats(lines: TransitLine[]) {
       }
     }
     for (const seg of line.segments) {
-      if (seg.phase === 'current') currentSegments++;
-      if (seg.phase === 'new_2026') new2026Segments++;
+      if (seg.phase === 'gba_2026') gba2026Segments++;
       if (seg.phase === 'planned_2035') planned2035Segments++;
     }
   }
 
   return {
-    currentLines,
-    currentSegments,
+    gba2026Lines,
+    gba2026Segments,
     total2035Lines,
-    new2026Segments,
     planned2035Segments,
     crossCityLines,
     crossCity2035New,

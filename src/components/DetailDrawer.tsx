@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Clock,
   Crosshair,
   Eye,
   EyeOff,
@@ -61,18 +62,12 @@ export function DetailDrawer({
   // ==================== STATION INSPECTOR ====================
   if (selectedStation && !selectedLine) {
     const connections = getStationConnections(selectedStation.id);
-    const countNow = connections.filter((c) => c.earliestPhase === 'current').length;
-    const count2026 = connections.filter(
-      (c) =>
-        c.earliestPhase === 'current' ||
-        c.earliestPhase === 'new_2026'
-    ).length;
+    const count2026 = connections.filter((c) => c.earliestPhase === 'gba_2026').length;
     const count2035 = connections.length;
 
     const groups: Array<{ title: string; phases: Phase[]; accent: string }> = [
-      { title: '已开通接入线路', phases: ['current'], accent: '#10b981' },
-      { title: '2026年底待开通接入', phases: ['new_2026'], accent: '#f59e0b' },
-      { title: '2035年+规划新增接入', phases: ['planned_2035'], accent: '#8b5cf6' },
+      { title: '2026 年底接入线路', phases: ['gba_2026'], accent: '#10b981' },
+      { title: '2035 年+规划新增接入', phases: ['planned_2035'], accent: '#8b5cf6' },
     ];
 
     return (
@@ -156,23 +151,17 @@ export function DetailDrawer({
           {/* Hub Connectivity Growth */}
           <div>
             <div className="section-heading">
-              <Layers size={12} /> 枢纽接入线路数量演进（三图对比）
+              <Layers size={12} /> 枢纽接入线路数量演进（两期对比）
             </div>
             <div className="evolution-strip">
               <div className="evo-step">
-                <span className="evo-step-year">① 大湾区现状</span>
-                <span className="evo-step-val" style={{ color: countNow > 0 ? '#10b981' : 'var(--text-muted)' }}>
-                  {countNow} 条线
-                </span>
-              </div>
-              <div className="evo-step">
-                <span className="evo-step-year">② 2026年底</span>
-                <span className="evo-step-val" style={{ color: '#0ea5e9' }}>
+                <span className="evo-step-year">① 2026 年底</span>
+                <span className="evo-step-val" style={{ color: count2026 > 0 ? '#10b981' : 'var(--text-muted)' }}>
                   {count2026} 条线
                 </span>
               </div>
               <div className="evo-step active">
-                <span className="evo-step-year">③ 2035年+</span>
+                <span className="evo-step-year">② 2035 年+</span>
                 <span className="evo-step-val" style={{ color: '#8b5cf6' }}>
                   {count2035} 条线
                   {count2035 > count2026 && (
@@ -241,9 +230,7 @@ export function DetailDrawer({
   if (!selectedLine) return null;
 
   const phases = getLinePhases(selectedLine);
-  const inCurrent = phases.has('current');
-  const in2026 = inCurrent || phases.has('new_2026');
-  const hasNew2026 = phases.has('new_2026');
+  const in2026 = phases.has('gba_2026');
   const hasPlanned2035 = phases.has('planned_2035');
 
   // Collect ordered unique stations across segments (preserving opening phase of first appearance)
@@ -326,39 +313,51 @@ export function DetailDrawer({
           {selectedLine.summary}
         </p>
 
-        {/* Three-Map Comparison Strip */}
+        {selectedLine.openingNotice && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 6,
+              padding: '8px 10px',
+              borderRadius: 8,
+              background: 'rgba(245, 158, 11, 0.10)',
+              border: '1px solid rgba(245, 158, 11, 0.35)',
+              fontSize: 11.5,
+              lineHeight: 1.55,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <Clock size={13} color="#b45309" style={{ flexShrink: 0, marginTop: 2 }} />
+            <span>
+              <strong style={{ color: '#b45309' }}>开通提示：</strong>
+              {selectedLine.openingNotice}
+            </span>
+          </div>
+        )}
+
+        {/* Two-Snapshot Comparison Strip */}
         <div>
           <div className="section-heading">
-            <Layers size={12} /> 三张图纸差异对照
+            <Layers size={12} /> 两期规划对照
           </div>
           <div className="evolution-strip">
-            <div className={`evo-step ${inCurrent ? 'active' : ''}`}>
-              <span className="evo-step-year">① 大湾区现状</span>
+            <div className={`evo-step ${in2026 ? 'active' : ''}`}>
+              <span className="evo-step-year">① 2026 年底</span>
               <span
                 className="evo-step-val"
-                style={{ color: inCurrent ? '#10b981' : 'var(--text-muted)' }}
+                style={{ color: in2026 ? '#10b981' : 'var(--text-muted)' }}
               >
-                {inCurrent ? '✓ 已开通' : '未开通'}
-              </span>
-            </div>
-            <div className={`evo-step ${hasNew2026 ? 'active' : ''}`}>
-              <span className="evo-step-year">② 2026年底</span>
-              <span
-                className="evo-step-val"
-                style={{
-                  color: hasNew2026 ? '#f59e0b' : in2026 ? '#0ea5e9' : 'var(--text-muted)',
-                }}
-              >
-                {hasNew2026 ? '★ 年底待开' : in2026 ? '✓ 已运营' : '未开通'}
+                {in2026 ? '✓ 纳入线网' : '未纳入'}
               </span>
             </div>
             <div className={`evo-step ${hasPlanned2035 ? 'active' : ''}`}>
-              <span className="evo-step-year">③ 2035年+</span>
+              <span className="evo-step-year">② 2035 年+</span>
               <span
                 className="evo-step-val"
                 style={{ color: hasPlanned2035 ? '#8b5cf6' : '#10b981' }}
               >
-                {hasPlanned2035 ? (in2026 ? '🚀 延伸扩容' : '🚀 全新规划') : '✓ 稳定运营'}
+                {hasPlanned2035 ? (in2026 ? '🚀 新增 / 延伸' : '🚀 全新规划') : '✓ 保持 2026 线网'}
               </span>
             </div>
           </div>
@@ -433,9 +432,7 @@ export function DetailDrawer({
                       className="station-dot"
                       style={{
                         borderColor:
-                          segPhase === 'new_2026' || segPhase === 'planned_2035'
-                            ? phaseColor
-                            : selectedLine.color,
+                          segPhase === 'planned_2035' ? phaseColor : selectedLine.color,
                       }}
                     />
                   </div>
@@ -450,7 +447,7 @@ export function DetailDrawer({
                       <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>
                         {CITY_META[station.city].name}
                       </span>
-                      {(segPhase === 'new_2026' || segPhase === 'planned_2035') && (
+                      {(segPhase === 'planned_2035' || !segYear.startsWith('已开通')) && (
                         <span
                           className="status-pill"
                           style={{
@@ -475,7 +472,7 @@ export function DetailDrawer({
                             onClick={() => onSelectLine(t.line.id, null)}
                           >
                             {t.line.code}
-                            {t.earliestPhase === 'planned_2035' ? '·规' : t.earliestPhase === 'new_2026' ? '·26' : ''}
+                            {t.earliestPhase === 'planned_2035' ? '·规' : ''}
                           </button>
                         ))}
                         {transfers.length > 7 && (
@@ -505,7 +502,7 @@ export function DetailDrawer({
           }}
         >
           <Train size={13} />
-          <span>点击任意站点名称可查看该站三期接入线路数变化。</span>
+          <span>点击任意站点名称可查看该站两期接入线路数变化。</span>
         </div>
       </div>
     </aside>

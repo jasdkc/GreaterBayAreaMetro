@@ -25,8 +25,7 @@ const PHASE_CHIPS: Array<{
   activeClass: string;
 }> = [
   { key: 'all', label: '全部', activeClass: 'active' },
-  { key: 'current', label: '已开通', activeClass: 'active-green' },
-  { key: 'new_2026', label: '2026年底待开', activeClass: 'active-amber' },
+  { key: 'gba_2026', label: '2026年底', activeClass: 'active-green' },
   { key: 'planned_2035', label: '2035规划', activeClass: 'active-purple' },
   { key: 'evolving', label: '分期延伸', activeClass: 'active' },
 ];
