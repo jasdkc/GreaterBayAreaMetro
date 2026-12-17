@@ -1,13 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { DetailDrawer } from './components/DetailDrawer';
 import { DiffMatrixView } from './components/DiffMatrixView';
 import { FilterSidebar } from './components/FilterSidebar';
-import { GoogleKeyModal } from './components/GoogleKeyModal';
-import {
-  GoogleMapsCanvas,
-  GoogleMapsWorkspaceProvider,
-} from './components/GoogleMapsCanvas';
-import type { NearbyPlaceItem } from './components/GoogleStationPlaces';
 import { OriginalMapsCompare } from './components/OriginalMapsCompare';
 import { TopBar } from './components/TopBar';
 import { type GeoCameraTarget, VectorMapCanvas } from './components/VectorMapCanvas';
@@ -37,13 +31,10 @@ const INITIAL_FILTERS: FilterState = {
   onlyNewOpenedIn2026Diff: false,
 };
 
-const STORAGE_GMP_KEY = 'gba_transit_google_maps_api_key';
-
 export function App() {
   const isMobile = useIsMobile(768);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [activeView, setActiveView] = useState<AppView>('vector');
-  const [mapEngine, setMapEngine] = useState<'leaflet' | 'google'>('leaflet');
   const [mapMode, setMapMode] = useState<MapMode>('diff_all_layered');
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
@@ -61,21 +52,6 @@ export function App() {
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [hoveredLineId, setHoveredLineId] = useState<string | null>(null);
 
-  // Google Maps Platform key (from .env VITE_GOOGLE_MAPS_API_KEY or user localStorage)
-  const envKey = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined)?.trim() || '';
-  const [storedKey, setStoredKey] = useState<string>(() => {
-    try {
-      return localStorage.getItem(STORAGE_GMP_KEY) || '';
-    } catch {
-      return '';
-    }
-  });
-  const googleApiKey = storedKey || envKey;
-  const [keyModalOpen, setKeyModalOpen] = useState(false);
-
-  // Google Places & Routes states
-  const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlaceItem[]>([]);
-  const [focusedPlace, setFocusedPlace] = useState<NearbyPlaceItem | null>(null);
   const [commuteOpen, setCommuteOpen] = useState(false);
 
   const cameraNonceRef = useRef(1);
@@ -85,32 +61,6 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
-
-  // Clear stale POI markers whenever selected station changes or leaves Google basemap
-  useEffect(() => {
-    if (!selectedStationId || activeView !== 'vector' || mapEngine !== 'google') {
-      setNearbyPlaces([]);
-      setFocusedPlace(null);
-    }
-  }, [selectedStationId, activeView, mapEngine]);
-
-  const handleSaveGoogleKey = (key: string) => {
-    setStoredKey(key);
-    try {
-      localStorage.setItem(STORAGE_GMP_KEY, key);
-    } catch {
-      // ignore
-    }
-  };
-
-  const handleClearGoogleKey = () => {
-    setStoredKey('');
-    try {
-      localStorage.removeItem(STORAGE_GMP_KEY);
-    } catch {
-      // ignore
-    }
-  };
 
   const stats = useMemo(() => computeNetworkStats(TRANSIT_LINES), []);
 
@@ -304,7 +254,7 @@ export function App() {
     />
   );
 
-  const renderSharedDrawer = (isGoogleMode: boolean) => (
+  const renderSharedDrawer = () => (
     <DetailDrawer
       selectedLine={selectedLine}
       selectedSegmentId={selectedSegmentId}
@@ -325,12 +275,6 @@ export function App() {
       onSelectStation={(sid) => handleSelectStation(sid, true)}
       onZoomToLine={zoomToLine}
       onZoomToStation={zoomToStation}
-      isGoogleMode={isGoogleMode}
-      hasGoogleKey={Boolean(googleApiKey)}
-      onSwitchToGoogleMode={() => setMapEngine('google')}
-      onOpenGoogleKeyModal={() => setKeyModalOpen(true)}
-      onPlacesChange={setNearbyPlaces}
-      onFocusPlace={setFocusedPlace}
     />
   );
 
@@ -344,7 +288,7 @@ export function App() {
         stats={stats}
       />
 
-      {activeView === 'vector' && mapEngine === 'leaflet' && (
+      {activeView === 'vector' && (
         <div className="workspace-body">
           {renderSharedSidebar()}
 
@@ -372,56 +316,12 @@ export function App() {
             onSelectRegion={handleSelectRegion}
             theme={theme}
             isMobile={isMobile}
-            onSwitchToGoogle={() => setMapEngine('google')}
             commuteOpen={commuteOpen}
             onToggleCommute={() => setCommuteOpen((v) => !v)}
           />
 
-          {renderSharedDrawer(false)}
+          {renderSharedDrawer()}
         </div>
-      )}
-
-      {activeView === 'vector' && mapEngine === 'google' && (
-        <GoogleMapsWorkspaceProvider apiKey={googleApiKey}>
-          <div className="workspace-body">
-            {renderSharedSidebar()}
-
-            <GoogleMapsCanvas
-              apiKey={googleApiKey}
-              onOpenKeyModal={() => setKeyModalOpen(true)}
-              allLines={TRANSIT_LINES}
-              filteredLineIds={filteredLineIds}
-              hasActiveSearchOrFilter={hasActiveSearchOrFilter}
-              mapMode={mapMode}
-              onChangeMapMode={handleChangeMapMode}
-              filters={filters}
-              onChangeFilters={handleChangeFilters}
-              selectedLineId={selectedLineId}
-              selectedSegmentId={selectedSegmentId}
-              isolatedLineId={isolatedLineId}
-              selectedStationId={selectedStationId}
-              hoveredLineId={hoveredLineId}
-              onSelectLine={(id, segId) => handleSelectLine(id, segId ?? null, false, true)}
-              onExitIsolate={() => setIsolatedLineId(null)}
-              onSelectStation={(sid) => handleSelectStation(sid, false)}
-              onHoverLine={setHoveredLineId}
-              sidebarCollapsed={sidebarCollapsed}
-              onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
-              cameraTarget={cameraTarget}
-              activeRegionId={activeRegionId}
-              onSelectRegion={handleSelectRegion}
-              theme={theme}
-              isMobile={isMobile}
-              nearbyPlaces={nearbyPlaces}
-              focusedPlace={focusedPlace}
-              commuteOpen={commuteOpen}
-              onToggleCommute={() => setCommuteOpen((v) => !v)}
-              onSwitchToLeaflet={() => setMapEngine('leaflet')}
-            />
-
-            {renderSharedDrawer(true)}
-          </div>
-        </GoogleMapsWorkspaceProvider>
       )}
 
       {activeView === 'matrix' && (
@@ -434,16 +334,9 @@ export function App() {
 
       {activeView === 'original' && <OriginalMapsCompare />}
 
-      <GoogleKeyModal
-        open={keyModalOpen}
-        currentKey={storedKey || envKey}
-        isFromEnv={Boolean(envKey && !storedKey)}
-        onSaveKey={handleSaveGoogleKey}
-        onClearKey={handleClearGoogleKey}
-        onClose={() => setKeyModalOpen(false)}
-      />
     </div>
   );
 }
 
 export default App;
+

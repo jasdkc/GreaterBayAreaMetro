@@ -8,8 +8,6 @@ import {
   EyeOff,
   Gauge,
   GitBranch,
-  Globe,
-  KeyRound,
   Layers,
   MapPin,
   Train,
@@ -18,8 +16,9 @@ import {
 import { CITY_META, PHASE_META, SYSTEM_META } from '../data/geography';
 import { STATION_MAP } from '../data/stations';
 import type { Phase, Station, TransitLine } from '../types/transit';
+import { getGoogleStationOpenUrl } from '../utils/googleMapsPublic';
 import { getLinePhases, getStationConnections } from '../utils/transitHelpers';
-import { GoogleStationPlaces, type NearbyPlaceItem } from './GoogleStationPlaces';
+import { GoogleStationEmbed } from './GoogleStationEmbed';
 
 interface DetailDrawerProps {
   selectedLine: TransitLine | null;
@@ -33,12 +32,6 @@ interface DetailDrawerProps {
   onSelectStation: (stationId: string) => void;
   onZoomToLine: (line: TransitLine) => void;
   onZoomToStation: (station: Station) => void;
-  isGoogleMode?: boolean;
-  hasGoogleKey?: boolean;
-  onSwitchToGoogleMode?: () => void;
-  onOpenGoogleKeyModal?: () => void;
-  onPlacesChange?: (places: NearbyPlaceItem[]) => void;
-  onFocusPlace?: (place: NearbyPlaceItem) => void;
 }
 
 const CHANGE_LABEL: Record<string, string> = {
@@ -60,12 +53,6 @@ export function DetailDrawer({
   onSelectStation,
   onZoomToLine,
   onZoomToStation,
-  isGoogleMode = false,
-  hasGoogleKey = false,
-  onSwitchToGoogleMode,
-  onOpenGoogleKeyModal,
-  onPlacesChange,
-  onFocusPlace,
 }: DetailDrawerProps) {
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
@@ -142,7 +129,7 @@ export function DetailDrawer({
                 WGS-84: {selectedStation.lat.toFixed(5)}°N, {selectedStation.lng.toFixed(5)}°E
               </span>
               <a
-                href={`https://www.google.com/maps/search/?api=1&query=${selectedStation.lat},${selectedStation.lng}`}
+                href={getGoogleStationOpenUrl(selectedStation)}
                 target="_blank"
                 rel="noreferrer"
                 style={{ color: 'var(--accent-primary)', textDecoration: 'none', fontFamily: 'var(--font-sans)', fontWeight: 600 }}
@@ -242,51 +229,9 @@ export function DetailDrawer({
             );
           })}
 
-          {/* Google Places API (New) Nearby POI Explorer — strictly displayed on Google Maps mode per ToS */}
+          {/* Google 地图公开嵌入 + 周边搜索外链（免 API Key） */}
           <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 14 }}>
-            {isGoogleMode && hasGoogleKey ? (
-              <GoogleStationPlaces
-                station={selectedStation}
-                onPlacesChange={onPlacesChange}
-                onFocusPlace={onFocusPlace}
-              />
-            ) : isGoogleMode && !hasGoogleKey ? (
-              <div className="segment-card" style={{ gap: 8, cursor: 'default' }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <KeyRound size={14} color="#2563eb" /> Google Places 周边商圈与地标
-                </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  配置 Google Maps API Key 或免费 Maps Demo Key 后，即可实时检索 {selectedStation.name} 周边商圈、餐饮、公园与 Google 评分。
-                </div>
-                <div>
-                  <button
-                    className="icon-btn primary"
-                    style={{ height: 28, fontSize: 11.5 }}
-                    onClick={onOpenGoogleKeyModal}
-                  >
-                    <KeyRound size={12} /> 立即配置 Key
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="segment-card" style={{ gap: 8, cursor: 'default' }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Globe size={14} color="#2563eb" /> 探索周边 POI 与跨城通勤对比
-                </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  在当前地图切换至 <strong>Google 地图底图</strong> 后，即可调用 Google Places API (New) 实时查看 {selectedStation.name} 周边商圈地标，以及 Routes API 跨城驾车对比。
-                </div>
-                <div>
-                  <button
-                    className="icon-btn"
-                    style={{ height: 28, fontSize: 11.5 }}
-                    onClick={onSwitchToGoogleMode}
-                  >
-                    <Globe size={12} /> 切至 Google 底图查看 →
-                  </button>
-                </div>
-              </div>
-            )}
+            <GoogleStationEmbed station={selectedStation} />
           </div>
         </div>
       </aside>

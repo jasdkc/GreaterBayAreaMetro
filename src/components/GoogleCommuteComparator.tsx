@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Car,
   Clock,
-  RefreshCw,
+  ExternalLink,
+  Globe,
   Repeat,
   Rocket,
   Route as RouteIcon,
@@ -13,28 +13,13 @@ import {
 } from 'lucide-react';
 import { CITY_META } from '../data/geography';
 import { STATION_MAP, STATIONS } from '../data/stations';
+import { getGoogleDirectionsUrls, type GoogleTravelMode } from '../utils/googleMapsPublic';
 import { estimateRailCommute } from '../utils/railRouter';
-
-export interface CommuteEndpoints {
-  originId: string;
-  destId: string;
-}
 
 interface GoogleCommuteComparatorProps {
   open: boolean;
   onClose: () => void;
-  hasGoogleKey: boolean;
-  onOpenKeyModal: () => void;
-  googleActionLabel?: string;
-  onEndpointsChange?: (endpoints: CommuteEndpoints | null) => void;
 }
-
-interface GoogleRouteSummary {
-  distanceMeters: number;
-  durationMillis: number;
-}
-
-type ComputeRoutesPromise = ReturnType<typeof google.maps.routes.Route.computeRoutes>;
 
 // Find station IDs reliably by city & name
 function resolvePresetStation(city: string, name: string): string {
@@ -93,193 +78,19 @@ const HUB_STATIONS = STATIONS.filter(
 );
 
 /**
- * SDK-only subcomponent that mounts strictly inside `<APIProvider>` when a Google Maps API Key
- * is configured, invoking `routesLib.Route.computeRoutes()` and rendering native polylines via `useRef`.
+ * 跨城通勤与未来提速对比：
+ *  - Google 地图公开路线嵌入（免 API Key）：实时驾车 / 公交路线与耗时由 Google 地图页面展示
+ *  - 本地 949 站线网估算：按设计时速 + 站距 + 换乘惩罚，对比 2026 年底与 2035+ 规划轨交
  */
-function GoogleRoutesFetcher({
-  open,
-  oLat,
-  oLng,
-  dLat,
-  dLng,
-  travelMode,
-  retryNonce,
-  onStateChange,
-}: {
-  open: boolean;
-  oLat: number;
-  oLng: number;
-  dLat: number;
-  dLng: number;
-  travelMode: 'DRIVING' | 'TRANSIT';
-  retryNonce: number;
-  onStateChange: (state: {
-    route: GoogleRouteSummary | null;
-    loading: boolean;
-    error: string | null;
-  }) => void;
-}) {
-  const map = useMap('gba-google-map');
-  const routesLib = useMapsLibrary('routes');
-
-  const polylinesRef = useRef<google.maps.Polyline[]>([]);
-  const lastFetchedKeyRef = useRef<string | null>(null);
-  const inFlightRef = useRef<{ key: string; promise: ComputeRoutesPromise } | null>(null);
-  const onStateChangeRef = useRef(onStateChange);
-  useEffect(() => {
-    onStateChangeRef.current = onStateChange;
-  });
-
-  useEffect(() => {
-    if (!open || !routesLib || !map) {
-      polylinesRef.current.forEach((p) => p.setMap(null));
-      polylinesRef.current = [];
-      return;
-    }
-
-    const requestKey = `${oLat.toFixed(5)},${oLng.toFixed(5)}->${dLat.toFixed(5)},${dLng.toFixed(5)}:${travelMode}:${retryNonce}`;
-    if (lastFetchedKeyRef.current === requestKey) {
-      polylinesRef.current.forEach((p) => {
-        if (p.getMap() !== map) p.setMap(map);
-      });
-      return;
-    }
-
-    let cancelled = false;
-    let activePromise: ComputeRoutesPromise;
-
-    if (inFlightRef.current?.key === requestKey) {
-      activePromise = inFlightRef.current.promise;
-    } else {
-      polylinesRef.current.forEach((p) => p.setMap(null));
-      polylinesRef.current = [];
-      lastFetchedKeyRef.current = null;
-
-      const request: google.maps.routes.ComputeRoutesRequest = {
-        origin: { lat: oLat, lng: oLng },
-        destination: { lat: dLat, lng: dLng },
-        travelMode,
-        fields: ['path', 'distanceMeters', 'durationMillis', 'viewport'],
-      };
-
-      activePromise = routesLib.Route.computeRoutes(request);
-      inFlightRef.current = { key: requestKey, promise: activePromise };
-    }
-
-    onStateChangeRef.current({ route: null, loading: true, error: null });
-
-    activePromise
-      .then(({ routes }) => {
-        if (cancelled) return;
-        if (inFlightRef.current?.key === requestKey) {
-          inFlightRef.current = null;
-        }
-        lastFetchedKeyRef.current = requestKey;
-
-        if (!routes || routes.length === 0) {
-          onStateChangeRef.current({
-            route: null,
-            loading: false,
-            error: 'Google Routes 暂未找到该出行方式的可达路线（跨口岸/公交可尝试切换驾车模式）',
-          });
-          return;
-        }
-
-        const primaryRoute = routes[0];
-        const newPolylines = primaryRoute.createPolylines();
-        newPolylines.forEach((polyline: google.maps.Polyline) => {
-          polyline.setOptions({
-            strokeColor: travelMode === 'DRIVING' ? '#2563eb' : '#059669',
-            strokeOpacity: 0.92,
-            strokeWeight: 6,
-            zIndex: 45,
-          });
-          polyline.setMap(map);
-        });
-        polylinesRef.current = newPolylines;
-
-        if (primaryRoute.viewport) {
-          map.fitBounds(primaryRoute.viewport, { top: 130, right: 390, bottom: 70, left: 40 });
-        }
-
-        onStateChangeRef.current({
-          route: {
-            distanceMeters: primaryRoute.distanceMeters ?? 0,
-            durationMillis: primaryRoute.durationMillis ?? 0,
-          },
-          loading: false,
-          error: null,
-        });
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        // Latch on error — NEVER auto-retry inside catch
-        if (inFlightRef.current?.key === requestKey) {
-          inFlightRef.current = null;
-        }
-        lastFetchedKeyRef.current = requestKey;
-        onStateChangeRef.current({
-          route: null,
-          loading: false,
-          error: err instanceof Error ? err.message : 'Google Routes API 计算失败',
-        });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [open, routesLib, map, oLat, oLng, dLat, dLng, travelMode, retryNonce]);
-
-  useEffect(() => {
-    return () => {
-      polylinesRef.current.forEach((p) => p.setMap(null));
-      polylinesRef.current = [];
-    };
-  }, []);
-
-  return null;
-}
-
-/**
- * Cross-city commute comparator powered by Google Maps Platform Routes API
- * (`google.maps.routes.Route.computeRoutes` via `useMapsLibrary('routes')`)
- * paired with our 949-station GBA 2026 & 2035+ planned rail network ETA estimator.
- * Docs: https://developers.google.com/maps/documentation/javascript/routes?utm_campaign=gmp_git_agentskills_v1
- */
-export function GoogleCommuteComparator({
-  open,
-  onClose,
-  hasGoogleKey,
-  onOpenKeyModal,
-  googleActionLabel = '配置 API Key 启用 ↗',
-  onEndpointsChange,
-}: GoogleCommuteComparatorProps) {
+export function GoogleCommuteComparator({ open, onClose }: GoogleCommuteComparatorProps) {
   const [originId, setOriginId] = useState<string>(() => resolvePresetStation('gz', '珠江新城'));
   const [destId, setDestId] = useState<string>(() => resolvePresetStation('zs', '中山兴中'));
   const [originQuery, setOriginQuery] = useState('');
   const [destQuery, setDestQuery] = useState('');
-  const [travelMode, setTravelMode] = useState<'DRIVING' | 'TRANSIT'>('DRIVING');
-  const [retryNonce, setRetryNonce] = useState(0);
-
-  const [googleRoute, setGoogleRoute] = useState<GoogleRouteSummary | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const onEndpointsChangeRef = useRef(onEndpointsChange);
-  useEffect(() => {
-    onEndpointsChangeRef.current = onEndpointsChange;
-  });
+  const [travelMode, setTravelMode] = useState<GoogleTravelMode>('DRIVING');
 
   const originSt = STATION_MAP[originId];
   const destSt = STATION_MAP[destId];
-
-  useEffect(() => {
-    if (open && originSt && destSt) {
-      onEndpointsChangeRef.current?.({ originId, destId });
-    } else {
-      onEndpointsChangeRef.current?.(null);
-    }
-  }, [open, originId, destId, originSt, destSt]);
 
   // Compute GBA rail shortest-path estimates across the 3 eras
   const rail2026 = useMemo(
@@ -290,11 +101,6 @@ export function GoogleCommuteComparator({
     () => (originSt && destSt ? estimateRailCommute(originId, destId, '2035') : null),
     [originId, destId, originSt, destSt]
   );
-
-  const oLat = originSt?.lat ?? 0;
-  const oLng = originSt?.lng ?? 0;
-  const dLat = destSt?.lat ?? 0;
-  const dLng = destSt?.lng ?? 0;
 
   if (!open) return null;
 
@@ -309,41 +115,23 @@ export function GoogleCommuteComparator({
   const originOptions = filterStationOptions(originQuery);
   const destOptions = filterStationOptions(destQuery);
 
-  const googleMinutes = googleRoute ? Math.round(googleRoute.durationMillis / 60000) : null;
-  const googleKm = googleRoute ? (googleRoute.distanceMeters / 1000).toFixed(1) : null;
+  const googleUrls = originSt && destSt ? getGoogleDirectionsUrls(originSt, destSt, travelMode) : null;
 
   const maxMinutes = Math.max(
-    googleMinutes ?? 0,
     rail2026?.reachable ? rail2026.minutes : 0,
     rail2035?.reachable ? rail2035.minutes : 0,
     30
   );
 
-  const savedVsGoogle =
-    googleMinutes && rail2035?.reachable ? googleMinutes - rail2035.minutes : null;
+  const saved2035 =
+    rail2026?.reachable && rail2035?.reachable ? rail2026.minutes - rail2035.minutes : null;
 
   return (
     <div className="commute-panel">
-      {hasGoogleKey && originSt && destSt && (
-        <GoogleRoutesFetcher
-          open={open}
-          oLat={oLat}
-          oLng={oLng}
-          dLat={dLat}
-          dLng={dLng}
-          travelMode={travelMode}
-          retryNonce={retryNonce}
-          onStateChange={(st) => {
-            setGoogleRoute(st.route);
-            setLoading(st.loading);
-            setError(st.error);
-          }}
-        />
-      )}
       <div className="commute-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <RouteIcon size={16} color="#2563eb" />
-          <span style={{ fontSize: 13.5, fontWeight: 750 }}>跨城通勤与未来提速对比（Routes API）</span>
+          <span style={{ fontSize: 13.5, fontWeight: 750 }}>跨城通勤与未来提速对比</span>
         </div>
         <button className="icon-btn" style={{ height: 28, padding: '0 7px' }} onClick={onClose}>
           <X size={14} />
@@ -451,72 +239,95 @@ export function GoogleCommuteComparator({
           </div>
         </div>
 
-        {/* Google Routes API Travel Mode Switcher */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <div className="chip-row">
-            <button
-              className={`chip ${travelMode === 'DRIVING' ? 'active' : ''}`}
-              onClick={() => setTravelMode('DRIVING')}
+        {/* Google 地图公开路线嵌入（免 API Key） */}
+        {googleUrls && originSt && destSt && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                flexWrap: 'wrap',
+              }}
             >
-              <Car size={12} /> 实时驾车 (Google Routes)
-            </button>
-            <button
-              className={`chip ${travelMode === 'TRANSIT' ? 'active' : ''}`}
-              onClick={() => setTravelMode('TRANSIT')}
-            >
-              <Train size={12} /> 现有公交 (Google Routes)
-            </button>
-          </div>
-          {hasGoogleKey && (
-            <button
-              className="reset-link"
-              onClick={() => setRetryNonce((n) => n + 1)}
-              title="重新计算 Google Routes"
-            >
-              <RefreshCw size={11} style={{ marginRight: 2, verticalAlign: '-1px' }} /> 刷新
-            </button>
-          )}
-        </div>
-
-        {/* Comparison Bars */}
-        <div className="commute-compare-box">
-          {/* Row 1: Google Routes Live Road/Transit */}
-          <div className="commute-row">
-            <div className="commute-row-head">
-              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                {travelMode === 'DRIVING' ? '🚗 当前驾车（Google Routes 实时）' : '🚌 现有公交（Google Routes 实时）'}
-              </span>
-              {!hasGoogleKey ? (
-                <button className="reset-link" onClick={onOpenKeyModal}>
-                  {googleActionLabel}
-                </button>
-              ) : loading ? (
-                <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>计算中…</span>
-              ) : googleMinutes !== null ? (
-                <span style={{ fontWeight: 800, color: '#2563eb' }}>
-                  约 {googleMinutes} 分钟 · {googleKm} km
-                </span>
-              ) : (
-                <span style={{ fontSize: 11, color: '#ef4444' }}>暂不可达</span>
-              )}
-            </div>
-            <div className="commute-bar-track">
-              <div
-                className="commute-bar-fill"
+              <span
                 style={{
-                  width: googleMinutes ? `${Math.max(10, (googleMinutes / maxMinutes) * 100)}%` : '0%',
-                  background: '#2563eb',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  color: 'var(--text-primary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
                 }}
-              />
-            </div>
-            {error && (
-              <div style={{ fontSize: 11, color: '#ef4444', marginTop: 3 }}>
-                {error}
+              >
+                <Globe size={12} color="#2563eb" /> Google 地图实时路线
+              </span>
+              <div className="chip-row">
+                <button
+                  className={`chip ${travelMode === 'DRIVING' ? 'active' : ''}`}
+                  onClick={() => setTravelMode('DRIVING')}
+                >
+                  <Car size={12} /> 驾车
+                </button>
+                <button
+                  className={`chip ${travelMode === 'TRANSIT' ? 'active' : ''}`}
+                  onClick={() => setTravelMode('TRANSIT')}
+                >
+                  <Train size={12} /> 公交
+                </button>
               </div>
-            )}
+            </div>
+            <iframe
+              key={`${originId}-${destId}-${travelMode}`}
+              title={`Google 地图路线 ${originSt.name} → ${destSt.name}（${travelMode === 'DRIVING' ? '驾车' : '公交'}）`}
+              src={googleUrls.embedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              style={{
+                width: '100%',
+                height: 200,
+                border: '1px solid var(--border-subtle)',
+                borderRadius: 10,
+                background: 'var(--bg-surface-muted)',
+              }}
+            />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                flexWrap: 'wrap',
+              }}
+            >
+              <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
+                公开嵌入，无需 API Key · 实时耗时以 Google 地图为准
+              </span>
+              <a
+                href={googleUrls.openUrl}
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  fontSize: 11,
+                  color: 'var(--accent-primary)',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                }}
+              >
+                在 Google 地图打开实时路线 <ExternalLink size={10} />
+              </a>
+            </div>
           </div>
+        )}
 
-          {/* Row 2: 2026年底 大湾区轨交理论估算 */}
+        {/* 轨交线网理论耗时对比（本地估算） */}
+        <div className="commute-compare-box">
+          {/* Row 1: 2026年底 大湾区轨交理论估算 */}
           <div className="commute-row">
             <div className="commute-row-head">
               <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
@@ -553,7 +364,7 @@ export function GoogleCommuteComparator({
             )}
           </div>
 
-          {/* Row 3: 2035+ 规划轨交理论估算 */}
+          {/* Row 2: 2035+ 规划轨交理论估算 */}
           <div className="commute-row">
             <div className="commute-row-head">
               <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
@@ -609,30 +420,33 @@ export function GoogleCommuteComparator({
           >
             <Clock size={14} color="#7c3aed" style={{ flexShrink: 0 }} />
             <span>
-              {savedVsGoogle !== null && savedVsGoogle > 0 ? (
-                <>
-                  2035+ 规划新线建成后，预计比当前{travelMode === 'DRIVING' ? '驾车' : '公交'}节省约{' '}
-                  <strong style={{ color: '#7c3aed' }}>{savedVsGoogle} 分钟</strong>（提速{' '}
-                  <strong>{Math.round((savedVsGoogle / (googleMinutes || 1)) * 100)}%</strong>）！
-                </>
-              ) : rail2026?.reachable && rail2026.minutes > rail2035.minutes ? (
+              {saved2035 !== null && saved2035 > 0 ? (
                 <>
                   对比 2026 年底轨交方案，2035+ 规划新线预计再缩短约{' '}
-                  <strong style={{ color: '#7c3aed' }}>{rail2026.minutes - rail2035.minutes} 分钟</strong>，减少换乘绕行。
+                  <strong style={{ color: '#7c3aed' }}>{saved2035} 分钟</strong>
+                  {rail2026 && rail2035.transfers < rail2026.transfers && (
+                    <>，并减少 {rail2026.transfers - rail2035.transfers} 次换乘</>
+                  )}
+                  。
                 </>
               ) : !rail2026?.reachable ? (
                 <>
-                  2035+ 规划新线将彻底填补该跨城走廊轨交空白，实现约{' '}
+                  2035+ 规划新线将填补该跨城走廊的轨交空白，实现约{' '}
                   <strong style={{ color: '#7c3aed' }}>{rail2035.minutes} 分钟</strong> 轨道直达！
                 </>
               ) : (
                 <>
-                  规划轨交估算耗时基于各线设计时速与换乘时间理论测算，仅供参考；实时道路耗时由 Google Routes API 提供。
+                  2026 年底与 2035+ 规划轨交的估算耗时接近，可直接查看上方 Google 地图的实时驾车 / 公交方案作对比。
                 </>
               )}
             </span>
           </div>
         )}
+
+        <div style={{ fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          注：2026 / 2035+ 轨交耗时基于线路设计时速、站距与换乘惩罚的理论估算，并非官方时刻表；Google
+          地图中的路线与耗时为 Google 公开服务展示的实时结果。
+        </div>
       </div>
     </div>
   );

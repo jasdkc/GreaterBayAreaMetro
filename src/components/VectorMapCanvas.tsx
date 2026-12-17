@@ -4,7 +4,6 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   Eye,
-  Globe,
   Layers,
   Map as MapIcon,
   Maximize2,
@@ -68,7 +67,6 @@ interface VectorMapCanvasProps {
   onSelectRegion: (regionId: string) => void;
   theme: 'light' | 'dark';
   isMobile: boolean;
-  onSwitchToGoogle: () => void;
   commuteOpen: boolean;
   onToggleCommute: () => void;
 }
@@ -302,7 +300,6 @@ export function VectorMapCanvas({
   onSelectRegion,
   theme,
   isMobile,
-  onSwitchToGoogle,
   commuteOpen,
   onToggleCommute,
 }: VectorMapCanvasProps) {
@@ -1330,7 +1327,7 @@ export function VectorMapCanvas({
               <button
                 className={`region-pill ${commuteOpen ? 'active' : ''}`}
                 onClick={onToggleCommute}
-                title="对比 2026 / 2035+ 跨城轨交规划耗时（切至 Google 底图可叠加实测驾车/公交对比）"
+                title="对比 2026 / 2035+ 跨城轨交规划耗时（含 Google 地图实时驾车 / 公交路线）"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 2, borderLeft: '1px solid var(--border-subtle)', paddingLeft: 8 }}
               >
                 <RouteIcon size={11} /> 跨城耗时
@@ -1580,27 +1577,6 @@ export function VectorMapCanvas({
                     {label}
                   </button>
                 ))}
-                <button
-                  className="region-pill"
-                  style={{
-                    textAlign: 'left',
-                    width: '100%',
-                    padding: '6px 10px',
-                    borderTop: '1px solid var(--border-subtle)',
-                    marginTop: 2,
-                    paddingTop: 7,
-                    color: '#2563eb',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 5,
-                  }}
-                  onClick={() => {
-                    setMobileBasemapOpen(false);
-                    onSwitchToGoogle();
-                  }}
-                >
-                  <Globe size={12} /> Google 地图
-                </button>
               </div>
             )}
             <button
@@ -1657,33 +1633,14 @@ export function VectorMapCanvas({
                 {label}
               </button>
             ))}
-            <button
-              className="region-pill"
-              onClick={onSwitchToGoogle}
-              title="切换为内嵌 Google Maps 底图（支持站点周边商圈 POI 与 Routes 实时驾车对比）"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                borderLeft: '1px solid var(--border-subtle)',
-                paddingLeft: 9,
-                marginLeft: 2,
-                color: '#2563eb',
-              }}
-            >
-              <Globe size={11} /> Google 地图
-            </button>
           </div>
         )}
       </div>
 
-      {/* Inline 2026 vs 2035 Rail Commute Estimator (zero Google data on non-Google basemaps per ToS) */}
+      {/* 跨城通勤对比：Google 地图公开路线嵌入 + 本地轨交线网估算（全程免 API Key） */}
       <GoogleCommuteComparator
         open={commuteOpen}
         onClose={onToggleCommute}
-        hasGoogleKey={false}
-        onOpenKeyModal={onSwitchToGoogle}
-        googleActionLabel="切至 Google 底图启用实时对比 ↗"
       />
 
       {/* Bottom-Right Collapsible Legend */}
