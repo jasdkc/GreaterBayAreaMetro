@@ -112,3 +112,20 @@
 - 之后接手的 Agent：可先 `git fetch origin && git status -sb` 确认本地与 `origin/main` 是否同步；需要的话到 GitHub Actions / Pages 查看部署结果。本轮没有改任何代码 / 依赖，只追加本记录。
 
 ---
+
+## 2026-12-17 · DeepSeek Harness（lead） · push 遇远端新提交：合并游戏项目改动并统一两份日志
+
+- 首次 `git push origin main` 被 GitHub 拒绝（non-fast-forward：remote contains work that you do not have）。
+- `git fetch origin` 后发现 `origin/main` 新进了 3 个 commit（来自同时进行的「曜环铁骑」游戏项目）：
+  - `1da659b` `feat: add Yaohuan Iron Cavalry endless horde game page under /game/` → 新增 `public/game/index.html`；
+  - `df50b9d` `docs: add agent handoff worklog` → 新增 `WORKLOG.md` + `AGENTS.md`（游戏项目的留痕）；
+  - `50fb990` `docs: record worklog sync result`。
+- 远端新增的 `AGENTS.md` 与本轮新增的 `AGENTS.md` 发生 add/add 冲突。处理方式（**没有 force push**）：
+  - `git merge origin/main --no-edit`；
+  - 解决 `AGENTS.md` 冲突：重写为「同仓库两个项目」的总说明 —— 轨交地图日志 = `AGENT_WORKLOG.md`，游戏日志 = `WORKLOG.md`；合并原游戏 AGENTS 的项目状态 / 发布流程 / 注意事项 与 轨交地图的免 Key 规则；
+  - 远端新增的 `WORKLOG.md`、`public/game/index.html` 原样保留，未修改；
+  - 本条目所在的 merge commit 一并包含以上内容。
+- 合并后本地 `main` 的历史：`e768232`（免 Key Google 改造）→ `17810c8`（push 留痕）→ merge commit（合并 `origin/main` 的 `50fb990`）→ 后续补记 commit。
+- 未改任何轨交地图源码 / 依赖；`public/game/index.html` 会被 Vite 原样复制到 `dist/game/index.html`（构建时验证）。
+
+---
