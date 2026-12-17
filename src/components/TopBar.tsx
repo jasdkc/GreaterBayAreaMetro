@@ -1,4 +1,4 @@
-import { GitCompare, Globe, Image as ImageIcon, Map as MapIcon, Moon, Sun, Train } from 'lucide-react';
+import { GitCompare, Image as ImageIcon, Map as MapIcon, Moon, Sun, Train } from 'lucide-react';
 import type { AppView } from '../types/transit';
 
 interface TopBarProps {
@@ -43,13 +43,6 @@ export function TopBar({
             交互矢量地图
           </button>
           <button
-            className={`view-tab ${activeView === 'google' ? 'active' : ''}`}
-            onClick={() => onChangeView('google')}
-          >
-            <Globe size={15} />
-            Google Maps
-          </button>
-          <button
             className={`view-tab ${activeView === 'matrix' ? 'active' : ''}`}
             onClick={() => onChangeView('matrix')}
           >
@@ -88,21 +81,14 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Dedicated mobile 4-tab bar — all 4 tabs fit cleanly in one glance */}
+      {/* Dedicated mobile 3-tab bar — all 3 tabs fit cleanly in one glance */}
       <nav className="view-tabs-mobile" aria-label="移动端视图切换">
         <button
           className={`view-tab-m ${activeView === 'vector' ? 'active' : ''}`}
           onClick={() => onChangeView('vector')}
         >
           <MapIcon size={13} />
-          <span>矢量图</span>
-        </button>
-        <button
-          className={`view-tab-m ${activeView === 'google' ? 'active' : ''}`}
-          onClick={() => onChangeView('google')}
-        >
-          <Globe size={13} />
-          <span>Google</span>
+          <span>矢量地图</span>
         </button>
         <button
           className={`view-tab-m ${activeView === 'matrix' ? 'active' : ''}`}

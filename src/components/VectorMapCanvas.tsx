@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   Eye,
+  Globe,
   Layers,
   Map as MapIcon,
   Maximize2,
@@ -11,6 +12,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Route as RouteIcon,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -31,6 +33,7 @@ import {
   getSegmentEmphasis,
   isPhaseVisibleInMode,
 } from '../utils/transitHelpers';
+import { GoogleCommuteComparator } from './GoogleCommuteComparator';
 
 export interface GeoCameraTarget {
   type: 'bounds' | 'point';
@@ -65,6 +68,9 @@ interface VectorMapCanvasProps {
   onSelectRegion: (regionId: string) => void;
   theme: 'light' | 'dark';
   isMobile: boolean;
+  onSwitchToGoogle: () => void;
+  commuteOpen: boolean;
+  onToggleCommute: () => void;
 }
 
 interface OverlayBoundsInfo {
@@ -296,6 +302,9 @@ export function VectorMapCanvas({
   onSelectRegion,
   theme,
   isMobile,
+  onSwitchToGoogle,
+  commuteOpen,
+  onToggleCommute,
 }: VectorMapCanvasProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1166,6 +1175,12 @@ export function VectorMapCanvas({
                 <SlidersHorizontal size={12} /> 图层
               </button>
             )}
+            <button
+              className={`m-pill ${commuteOpen ? 'active' : ''}`}
+              onClick={onToggleCommute}
+            >
+              <RouteIcon size={12} /> 跨城耗时
+            </button>
           </div>
 
           {/* Strip 2: Region Quick-Jump Pills */}
@@ -1312,6 +1327,14 @@ export function VectorMapCanvas({
                   {r.shortLabel}
                 </button>
               ))}
+              <button
+                className={`region-pill ${commuteOpen ? 'active' : ''}`}
+                onClick={onToggleCommute}
+                title="对比 2026 / 2035+ 跨城轨交规划耗时（切至 Google 底图可叠加实测驾车/公交对比）"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 3, marginLeft: 2, borderLeft: '1px solid var(--border-subtle)', paddingLeft: 8 }}
+              >
+                <RouteIcon size={11} /> 跨城耗时
+              </button>
             </div>
           </div>
 
@@ -1557,6 +1580,27 @@ export function VectorMapCanvas({
                     {label}
                   </button>
                 ))}
+                <button
+                  className="region-pill"
+                  style={{
+                    textAlign: 'left',
+                    width: '100%',
+                    padding: '6px 10px',
+                    borderTop: '1px solid var(--border-subtle)',
+                    marginTop: 2,
+                    paddingTop: 7,
+                    color: '#2563eb',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                  }}
+                  onClick={() => {
+                    setMobileBasemapOpen(false);
+                    onSwitchToGoogle();
+                  }}
+                >
+                  <Globe size={12} /> Google 地图
+                </button>
               </div>
             )}
             <button
@@ -1613,9 +1657,34 @@ export function VectorMapCanvas({
                 {label}
               </button>
             ))}
+            <button
+              className="region-pill"
+              onClick={onSwitchToGoogle}
+              title="切换为内嵌 Google Maps 底图（支持站点周边商圈 POI 与 Routes 实时驾车对比）"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                borderLeft: '1px solid var(--border-subtle)',
+                paddingLeft: 9,
+                marginLeft: 2,
+                color: '#2563eb',
+              }}
+            >
+              <Globe size={11} /> Google 地图
+            </button>
           </div>
         )}
       </div>
+
+      {/* Inline 2026 vs 2035 Rail Commute Estimator (zero Google data on non-Google basemaps per ToS) */}
+      <GoogleCommuteComparator
+        open={commuteOpen}
+        onClose={onToggleCommute}
+        hasGoogleKey={false}
+        onOpenKeyModal={onSwitchToGoogle}
+        googleActionLabel="切至 Google 底图启用实时对比 ↗"
+      />
 
       {/* Bottom-Right Collapsible Legend */}
       <div className={`map-legend ${legendCollapsed ? 'is-collapsed' : ''}`}>

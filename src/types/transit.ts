@@ -38,7 +38,7 @@ export type MapMode =
   | 'diff_2026_to_2035'  // 差异透视：2026年底 → 2035+规划新增
   | 'diff_all_layered';  // 三期全景分层对照
 
-export type AppView = 'vector' | 'google' | 'matrix' | 'original';
+export type AppView = 'vector' | 'matrix' | 'original';
 
 export type LabelAnchor = 'top' | 'bottom' | 'left' | 'right' | 'tr' | 'tl' | 'br' | 'bl';
 

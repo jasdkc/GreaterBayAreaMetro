@@ -25,6 +25,7 @@ interface GoogleCommuteComparatorProps {
   onClose: () => void;
   hasGoogleKey: boolean;
   onOpenKeyModal: () => void;
+  googleActionLabel?: string;
   onEndpointsChange?: (endpoints: CommuteEndpoints | null) => void;
 }
 
@@ -250,6 +251,7 @@ export function GoogleCommuteComparator({
   onClose,
   hasGoogleKey,
   onOpenKeyModal,
+  googleActionLabel = '配置 API Key 启用 ↗',
   onEndpointsChange,
 }: GoogleCommuteComparatorProps) {
   const [originId, setOriginId] = useState<string>(() => resolvePresetStation('gz', '珠江新城'));
@@ -486,7 +488,7 @@ export function GoogleCommuteComparator({
               </span>
               {!hasGoogleKey ? (
                 <button className="reset-link" onClick={onOpenKeyModal}>
-                  配置 API Key 启用 ↗
+                  {googleActionLabel}
                 </button>
               ) : loading ? (
                 <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>计算中…</span>

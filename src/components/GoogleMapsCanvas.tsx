@@ -6,8 +6,10 @@ import {
   useMap,
 } from '@vis.gl/react-google-maps';
 import {
+  ArrowLeft,
   Eye,
   ExternalLink,
+  Globe,
   KeyRound,
   Layers,
   Map as MapIcon,
@@ -60,6 +62,7 @@ interface GoogleMapsCanvasProps {
   focusedPlace: NearbyPlaceItem | null;
   commuteOpen: boolean;
   onToggleCommute: () => void;
+  onSwitchToLeaflet: () => void;
 }
 
 type GoogleMapTypeId = 'roadmap' | 'satellite' | 'hybrid' | 'terrain';
@@ -262,9 +265,11 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
     focusedPlace,
     commuteOpen,
     onToggleCommute,
+    onSwitchToLeaflet,
   } = props;
 
   const [mapTypeId, setMapTypeId] = useState<GoogleMapTypeId>('roadmap');
+  const [mobileBasemapOpen, setMobileBasemapOpen] = useState(false);
   const [commuteEndpoints, setCommuteEndpoints] = useState<CommuteEndpoints | null>(null);
 
   // Markers to render via AdvancedMarkerElement (kept focused for ultra-smooth DOM performance):
@@ -330,10 +335,10 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
               <KeyRound size={24} />
             </div>
             <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 8 }}>
-              启用 Google Maps Platform 交互工作台
+              启用内嵌 Google 地图底图
             </h2>
             <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--text-secondary)', marginBottom: 16 }}>
-              本模式基于官方 <strong>@vis.gl/react-google-maps</strong> 接入了以下 3 项 Google Maps Platform 现代能力，并已按规范隔离至专属视图：
+              当前已切至 <strong>Google Maps</strong> 底图模式（基于官方 <code>@vis.gl/react-google-maps</code>），配置密钥后可直接使用以下 3 项原生能力：
             </p>
             <ul className="gmp-feature-list">
               <li>
@@ -346,20 +351,27 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
                 <strong>③ 跨城通勤耗时对比（Routes API）</strong>：实测当前驾车/公交耗时与道路轨迹，对比 2026 / 2035+ 规划轨交提速
               </li>
             </ul>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' }}>
-              <button className="icon-btn primary" style={{ height: 38, padding: '0 16px' }} onClick={onOpenKeyModal}>
-                <KeyRound size={15} /> 输入 API Key / Maps Demo Key
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' }}>
+              <button className="icon-btn primary" style={{ height: 36, padding: '0 14px' }} onClick={onOpenKeyModal}>
+                <KeyRound size={14} /> 输入 API Key / Maps Demo Key
               </button>
               <button
                 className="icon-btn"
-                style={{ height: 38, padding: '0 14px' }}
+                style={{ height: 36, padding: '0 13px' }}
+                onClick={onSwitchToLeaflet}
+              >
+                <ArrowLeft size={14} /> 返回高德中文底图
+              </button>
+              <button
+                className="icon-btn"
+                style={{ height: 36, padding: '0 13px' }}
                 onClick={onToggleCommute}
               >
-                <RouteIcon size={14} /> 先体验 2026 / 2035 轨交耗时对比
+                <RouteIcon size={14} /> 2026 / 2035 轨交耗时对比
               </button>
               <a
                 className="icon-btn"
-                style={{ height: 38, padding: '0 14px', textDecoration: 'none' }}
+                style={{ height: 36, padding: '0 13px', textDecoration: 'none' }}
                 href="https://mapsplatform.google.com/maps-demo-key?utm_campaign=gmp_git_agentskills_v1"
                 target="_blank"
                 rel="noreferrer"
@@ -731,39 +743,119 @@ export function GoogleMapsCanvas(props: GoogleMapsCanvasProps) {
           onEndpointsChange={setCommuteEndpoints}
         />
 
-        {/* Bottom-Left Google Map Type Switcher */}
+        {/* Bottom-Left Unified Basemap Switcher (compact popover on mobile!) */}
         <div className="bottom-left-dock">
-          <div className="basemap-dock">
-            <span
-              style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                color: 'var(--text-muted)',
-                padding: '0 5px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 3,
-              }}
-            >
-              <MapIcon size={11} /> Google底图
-            </span>
-            {(
-              [
-                ['roadmap', '标准街道'],
-                ['satellite', '卫星影像'],
-                ['hybrid', '混合路网'],
-                ['terrain', '地形图'],
-              ] as Array<[GoogleMapTypeId, string]>
-            ).map(([k, label]) => (
+          {isMobile ? (
+            <div style={{ position: 'relative' }}>
+              {mobileBasemapOpen && (
+                <div className="mobile-basemap-popover">
+                  {(
+                    [
+                      ['roadmap', 'Google 标准'],
+                      ['satellite', 'Google 卫星'],
+                      ['hybrid', 'Google 混合'],
+                      ['terrain', 'Google 地形'],
+                    ] as Array<[GoogleMapTypeId, string]>
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      className={`region-pill ${mapTypeId === k ? 'active' : ''}`}
+                      style={{ textAlign: 'left', width: '100%', padding: '6px 10px' }}
+                      onClick={() => {
+                        setMapTypeId(k);
+                        setMobileBasemapOpen(false);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <button
+                    className="region-pill"
+                    style={{
+                      textAlign: 'left',
+                      width: '100%',
+                      padding: '6px 10px',
+                      borderTop: '1px solid var(--border-subtle)',
+                      marginTop: 2,
+                      paddingTop: 7,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                    }}
+                    onClick={() => {
+                      setMobileBasemapOpen(false);
+                      onSwitchToLeaflet();
+                    }}
+                  >
+                    <ArrowLeft size={12} /> 切回高德底图
+                  </button>
+                </div>
+              )}
               <button
-                key={k}
-                className={`region-pill ${mapTypeId === k ? 'active' : ''}`}
-                onClick={() => setMapTypeId(k)}
+                className="basemap-dock"
+                style={{ cursor: 'pointer', padding: '7px 11px', fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}
+                onClick={() => setMobileBasemapOpen((v) => !v)}
               >
-                {label}
+                <Globe size={13} color="#2563eb" />
+                <span>
+                  {mapTypeId === 'roadmap'
+                    ? 'Google 地图'
+                    : mapTypeId === 'satellite'
+                      ? 'Google 卫星'
+                      : mapTypeId === 'hybrid'
+                        ? 'Google 混合'
+                        : 'Google 地形'}
+                </span>
               </button>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="basemap-dock">
+              <button
+                className="region-pill"
+                onClick={onSwitchToLeaflet}
+                title="切回高德中文 / 极简浅灰 / 夜间雷达等本地矢量底图"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  borderRight: '1px solid var(--border-subtle)',
+                  paddingRight: 9,
+                  marginRight: 2,
+                }}
+              >
+                <ArrowLeft size={11} /> 高德/矢量底图
+              </button>
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  color: '#2563eb',
+                  padding: '0 4px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 3,
+                }}
+              >
+                <MapIcon size={11} /> Google
+              </span>
+              {(
+                [
+                  ['roadmap', '标准街道'],
+                  ['satellite', '卫星影像'],
+                  ['hybrid', '混合路网'],
+                  ['terrain', '地形图'],
+                ] as Array<[GoogleMapTypeId, string]>
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  className={`region-pill ${mapTypeId === k ? 'active' : ''}`}
+                  onClick={() => setMapTypeId(k)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

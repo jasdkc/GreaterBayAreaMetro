@@ -43,6 +43,7 @@ export function App() {
   const isMobile = useIsMobile(768);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [activeView, setActiveView] = useState<AppView>('vector');
+  const [mapEngine, setMapEngine] = useState<'leaflet' | 'google'>('leaflet');
   const [mapMode, setMapMode] = useState<MapMode>('diff_all_layered');
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
@@ -85,13 +86,13 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Clear stale POI markers whenever selected station changes or leaves Google view
+  // Clear stale POI markers whenever selected station changes or leaves Google basemap
   useEffect(() => {
-    if (!selectedStationId || activeView !== 'google') {
+    if (!selectedStationId || activeView !== 'vector' || mapEngine !== 'google') {
       setNearbyPlaces([]);
       setFocusedPlace(null);
     }
-  }, [selectedStationId, activeView]);
+  }, [selectedStationId, activeView, mapEngine]);
 
   const handleSaveGoogleKey = (key: string) => {
     setStoredKey(key);
@@ -326,7 +327,7 @@ export function App() {
       onZoomToStation={zoomToStation}
       isGoogleMode={isGoogleMode}
       hasGoogleKey={Boolean(googleApiKey)}
-      onSwitchToGoogleMode={() => setActiveView('google')}
+      onSwitchToGoogleMode={() => setMapEngine('google')}
       onOpenGoogleKeyModal={() => setKeyModalOpen(true)}
       onPlacesChange={setNearbyPlaces}
       onFocusPlace={setFocusedPlace}
@@ -343,7 +344,7 @@ export function App() {
         stats={stats}
       />
 
-      {activeView === 'vector' && (
+      {activeView === 'vector' && mapEngine === 'leaflet' && (
         <div className="workspace-body">
           {renderSharedSidebar()}
 
@@ -371,13 +372,16 @@ export function App() {
             onSelectRegion={handleSelectRegion}
             theme={theme}
             isMobile={isMobile}
+            onSwitchToGoogle={() => setMapEngine('google')}
+            commuteOpen={commuteOpen}
+            onToggleCommute={() => setCommuteOpen((v) => !v)}
           />
 
           {renderSharedDrawer(false)}
         </div>
       )}
 
-      {activeView === 'google' && (
+      {activeView === 'vector' && mapEngine === 'google' && (
         <GoogleMapsWorkspaceProvider apiKey={googleApiKey}>
           <div className="workspace-body">
             {renderSharedSidebar()}
@@ -412,6 +416,7 @@ export function App() {
               focusedPlace={focusedPlace}
               commuteOpen={commuteOpen}
               onToggleCommute={() => setCommuteOpen((v) => !v)}
+              onSwitchToLeaflet={() => setMapEngine('leaflet')}
             />
 
             {renderSharedDrawer(true)}

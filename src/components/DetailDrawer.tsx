@@ -274,7 +274,7 @@ export function DetailDrawer({
                   <Globe size={14} color="#2563eb" /> 探索周边 POI 与跨城通勤对比
                 </div>
                 <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  切换至 <strong>Google Maps 视图</strong> 可调用 Google Places API (New) 实时查看 {selectedStation.name} 周边地标与 Routes API 跨城耗时对比。
+                  在当前地图切换至 <strong>Google 地图底图</strong> 后，即可调用 Google Places API (New) 实时查看 {selectedStation.name} 周边商圈地标，以及 Routes API 跨城驾车对比。
                 </div>
                 <div>
                   <button
@@ -282,7 +282,7 @@ export function DetailDrawer({
                     style={{ height: 28, fontSize: 11.5 }}
                     onClick={onSwitchToGoogleMode}
                   >
-                    <Globe size={12} /> 切换到 Google Maps 视图 →
+                    <Globe size={12} /> 切至 Google 底图查看 →
                   </button>
                 </div>
               </div>
